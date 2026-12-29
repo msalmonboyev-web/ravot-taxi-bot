@@ -23,7 +23,8 @@ from aiogram.types import (
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 ADMIN_ID = int(os.getenv("ADMIN_ID", "0"))
 DATABASE_URL = os.getenv("DATABASE_URL", "")
-MINI_APP_URL = "https://ravot-taxi.netlify.app"
+MINI_APP_URL = "https://frolicking-pastelito-105d48.netlify.app"
+
 
 logging.basicConfig(level=logging.INFO)
 bot = Bot(token=BOT_TOKEN)
