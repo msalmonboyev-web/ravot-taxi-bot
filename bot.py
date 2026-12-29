@@ -116,7 +116,14 @@ async def get_driver(user_id: int):
 def is_sub_active(driver) -> bool:
     if not driver or not driver["trial_end"]:
         return False
-    return driver["trial_end"] > datetime.now()
+    trial_end = driver["trial_end"]
+    if isinstance(trial_end, str):
+        try:
+            trial_end = datetime.fromisoformat(trial_end.replace("Z", ""))
+        except ValueError:
+            return False
+    return trial_end > datetime.now()
+    
 
 
 # ================= KLAVIATURALAR =================
