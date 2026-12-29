@@ -94,6 +94,18 @@ async def init_db():
                 updated_at TIMESTAMP DEFAULT NOW()
             );
         """)
+        # Eski jadvalda yetishmayotgan ustunlarni avtomatik qoʻshish
+        await conn.execute("ALTER TABLE drivers ADD COLUMN IF NOT EXISTS from_loc TEXT;")
+        await conn.execute("ALTER TABLE drivers ADD COLUMN IF NOT EXISTS to_loc TEXT;")
+        await conn.execute("ALTER TABLE drivers ADD COLUMN IF NOT EXISTS landmark TEXT;")
+        await conn.execute("ALTER TABLE drivers ADD COLUMN IF NOT EXISTS seats INTEGER DEFAULT 4;")
+        await conn.execute("ALTER TABLE drivers ADD COLUMN IF NOT EXISTS trial_end TIMESTAMP;")
+        await conn.execute("ALTER TABLE drivers ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT NOW();")
+        await conn.execute("""
+            UPDATE drivers
+            SET trial_end = NOW() + INTERVAL '40 days'
+            WHERE trial_end IS NULL;
+        """)
 
 
 async def get_driver(user_id: int):
@@ -167,7 +179,7 @@ async def cmd_start(message: Message, state: FSMContext):
         await message.answer(
             "⛔ <b>Obuna muddatingiz tugagan!</b>\n\n"
             "Botdan foydalanish va buyurtmalar olish uchun obunani uzaytiring:\n"
-            f"💰 Narxi: <b>{SUB_PRICE}</b> (30 kun)",
+            f"💰 Narxi: <b>{SUB_PRICE}</b> ({SUB_DAYS} kun)",
             parse_mode="HTML",
             reply_markup=sub_expired_kb(),
         )
@@ -400,7 +412,6 @@ async def order_finish(message: Message, state: FSMContext):
     data = await state.get_data()
     await state.clear()
 
-    # Faqat obunasi faol va boʻsh haydovchilarga yuboriladi
     async with db_pool.acquire() as conn:
         active_drivers = await conn.fetch("""
             SELECT user_id FROM drivers
@@ -545,32 +556,40 @@ async def reject_payment(callback: CallbackQuery):
 
 # ================= AIOHTTP API (MINI APP UCHUN) =================
 async def api_drivers(request):
-    async with db_pool.acquire() as conn:
-        rows = await conn.fetch("""
-            SELECT full_name, phone, car_model, car_number, status, from_loc, to_loc, landmark, seats, updated_at
-            FROM drivers
-            WHERE trial_end > NOW()
-              AND status IN ('🟢 Boʻshman', '🟡 Yoʻlga chiqyapman')
-            ORDER BY updated_at DESC
-        """)
-    drivers = []
-    for r in rows:
-        drivers.append({
-            "full_name": r["full_name"],
-            "phone": r["phone"],
-            "car_model": r["car_model"],
-            "car_number": r["car_number"],
-            "status": r["status"],
-            "from_loc": r["from_loc"],
-            "to_loc": r["to_loc"],
-            "landmark": r["landmark"],
-            "seats": r["seats"],
-            "updated_at": r["updated_at"].strftime("%H:%M") if r["updated_at"] else "",
-        })
-    return web.json_response(
-        {"drivers": drivers},
-        headers={"Access-Control-Allow-Origin": "*"},
-    )
+    try:
+        async with db_pool.acquire() as conn:
+            rows = await conn.fetch("""
+                SELECT full_name, phone, car_model, car_number, status, from_loc, to_loc, landmark, seats, updated_at
+                FROM drivers
+                WHERE trial_end > NOW()
+                  AND status IN ('🟢 Boʻshman', '🟡 Yoʻlga chiqyapman')
+                ORDER BY updated_at DESC
+            """)
+        drivers = []
+        for r in rows:
+            drivers.append({
+                "full_name": r["full_name"] or "",
+                "phone": r["phone"] or "",
+                "car_model": r["car_model"] or "",
+                "car_number": r["car_number"] or "",
+                "status": r["status"] or "",
+                "from_loc": r["from_loc"] or "",
+                "to_loc": r["to_loc"] or "",
+                "landmark": r["landmark"] or "",
+                "seats": r["seats"] or 4,
+                "updated_at": r["updated_at"].strftime("%H:%M") if r["updated_at"] else "",
+            })
+        return web.json_response(
+            {"drivers": drivers},
+            headers={"Access-Control-Allow-Origin": "*"},
+        )
+    except Exception as e:
+        logging.error(f"api_drivers xatolik: {e}")
+        return web.json_response(
+            {"drivers": [], "error": str(e)},
+            status=200,
+            headers={"Access-Control-Allow-Origin": "*"},
+        )
 
 
 async def start_web_server():
