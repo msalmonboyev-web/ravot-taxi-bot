@@ -25,6 +25,12 @@ ADMIN_ID = int(os.getenv("ADMIN_ID", "0"))
 DATABASE_URL = os.getenv("DATABASE_URL", "")
 MINI_APP_URL = "https://frolicking-pastelito-105d48.netlify.app"
 
+# Obuna sozlamalari
+TRIAL_DAYS = 40
+SUB_DAYS = 30
+SUB_PRICE = "20 000 soʻm"
+CARD_NUMBER = "9860 0101 0755 9428"
+CARD_OWNER = "Muxammad.S"
 
 logging.basicConfig(level=logging.INFO)
 bot = Bot(token=BOT_TOKEN)
@@ -42,17 +48,32 @@ LOCATIONS = [
     "Toshkent",
 ]
 
-LANDMARKS = {
-    "Mustaqil Oʻzbekiston": ["Markaz", "Maktab oldi", "Koʻprik", "Doʻkonlar"],
-    "Muratali": ["Markaz", "Avtobekat", "Doʻkonlar"],
-    "Boʻka": ["Markaziy bozor", "Shifoxona", "Avtostansiya", "Kurgash"],
-    "Olmaliq": ["Avtovokzal", "Ehtirom bozori", "Metallurg", "5/2-daha"],
-    "Bekobod": ["Yangi bozor", "Eski shahar", "Vokzal", "Dehqon bozor"],
-    "Piskent": ["Markaziy bozor", "GAI posti", "Piskent krug"],
-    "Toshkent": ["Qoʻyliq bozori", "Rohat krug", "Kuylyuk metro"],
-}
+# ================= FSM HOLATLARI =================
+class DriverReg(StatesGroup):
+    full_name = State()
+    phone = State()
+    car_model = State()
+    car_number = State()
 
-# ================= MA'LUMOTLAR BAZASI =================
+
+class DriverStatus(StatesGroup):
+    from_loc = State()
+    to_loc = State()
+    landmark = State()
+    seats = State()
+
+
+class OrderState(StatesGroup):
+    from_loc = State()
+    to_loc = State()
+    phone = State()
+
+
+class PaymentState(StatesGroup):
+    waiting_for_receipt = State()
+
+
+# ================= BAZA (POSTGRESQL) =================
 async def init_db():
     global db_pool
     db_pool = await asyncpg.create_pool(DATABASE_URL)
@@ -65,498 +86,511 @@ async def init_db():
                 car_model TEXT,
                 car_number TEXT,
                 status TEXT DEFAULT '🔴 Bandman',
-                from_loc TEXT DEFAULT '—',
-                to_loc TEXT DEFAULT '—',
-                landmark TEXT DEFAULT 'Koʻrsatilmagan',
+                from_loc TEXT,
+                to_loc TEXT,
+                landmark TEXT,
                 seats INTEGER DEFAULT 4,
-                trial_end TEXT,
-                updated_at TEXT,
-                lat DOUBLE PRECISION,
-                lon DOUBLE PRECISION
+                trial_end TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT NOW()
             );
         """)
-    logging.info("PostgreSQL bazasi muvaffaqiyatli ulandi!")
 
-# ================= HOLATLAR (FSM) =================
-class DriverRegister(StatesGroup):
-    phone = State()
-    car_model = State()
-    car_number = State()
 
-class DriverRoute(StatesGroup):
-    from_loc = State()
-    to_loc = State()
-    landmark = State()
-    seats = State()
+async def get_driver(user_id: int):
+    async with db_pool.acquire() as conn:
+        return await conn.fetchrow("SELECT * FROM drivers WHERE user_id = $1", user_id)
 
-class PassengerOrder(StatesGroup):
-    from_loc = State()
-    to_loc = State()
-    seats = State()
-    phone = State()
+
+def is_sub_active(driver) -> bool:
+    if not driver or not driver["trial_end"]:
+        return False
+    return driver["trial_end"] > datetime.now()
+
 
 # ================= KLAVIATURALAR =================
-def main_menu(user_id: int) -> ReplyKeyboardMarkup:
+def main_menu_kb(is_driver: bool = False):
     buttons = [
         [KeyboardButton(text="🚕 Taksi topish (Mini App)", web_app=WebAppInfo(url=MINI_APP_URL))],
-        [KeyboardButton(text="🔍 Yoʻlovchi menyusi"), KeyboardButton(text="🚖 Haydovchi menyusi")],
-        [KeyboardButton(text="ℹ️ Loyiha haqida")],
+        [KeyboardButton(text="📞 Taksi chaqirish")],
     ]
-    if user_id == ADMIN_ID:
-        buttons.append([KeyboardButton(text="👑 Admin panel")])
+    if is_driver:
+        buttons.append([KeyboardButton(text="🟢 Boʻshman"), KeyboardButton(text="🟡 Yoʻlga chiqyapman")])
+        buttons.append([KeyboardButton(text="🔴 Bandman"), KeyboardButton(text="💳 Obunani uzaytirish")])
+        buttons.append([KeyboardButton(text="👤 Profilim / Obuna")])
+    else:
+        buttons.append([KeyboardButton(text="🚘 Haydovchi boʻlish")])
     return ReplyKeyboardMarkup(keyboard=buttons, resize_keyboard=True)
 
-def driver_menu() -> ReplyKeyboardMarkup:
+
+def sub_expired_kb():
     return ReplyKeyboardMarkup(
         keyboard=[
-            [KeyboardButton(text="🟢 Boʻshman"), KeyboardButton(text="🟡 Yoʻlga chiqyapman"), KeyboardButton(text="🔴 Bandman")],
-            [KeyboardButton(text="🗺 Yoʻnalishni belgilash"), KeyboardButton(text="📍 GPS lokatsiya yuborish", request_location=True)],
-            [KeyboardButton(text="📅 Obuna holatim"), KeyboardButton(text="⬅️ Asosiy menyu")],
+            [KeyboardButton(text="💳 Obunani uzaytirish")],
+            [KeyboardButton(text="👤 Profilim / Obuna")],
         ],
         resize_keyboard=True,
     )
 
-def passenger_menu() -> ReplyKeyboardMarkup:
-    return ReplyKeyboardMarkup(
-        keyboard=[
-            [KeyboardButton(text="🚕 Taksi topish (Mini App)", web_app=WebAppInfo(url=MINI_APP_URL))],
-            [KeyboardButton(text="🚕 Taksi chaqirish"), KeyboardButton(text="⚡️ Boʻsh mashinalar roʻyxati")],
-            [KeyboardButton(text="⬅️ Asosiy menyu")],
-        ],
-        resize_keyboard=True,
-    )
 
-def phone_keyboard() -> ReplyKeyboardMarkup:
-    return ReplyKeyboardMarkup(
-        keyboard=[
-            [KeyboardButton(text="📱 Telefon raqamni yuborish", request_contact=True)],
-            [KeyboardButton(text="⬅️ Asosiy menyu")],
-        ],
-        resize_keyboard=True,
-        one_time_keyboard=True,
-    )
-
-def locations_inline(prefix: str) -> InlineKeyboardMarkup:
+def loc_kb():
     rows = []
     for i in range(0, len(LOCATIONS), 2):
-        row = [
-            InlineKeyboardButton(text=loc, callback_data=f"{prefix}:{loc}")
-            for loc in LOCATIONS[i : i + 2]
-        ]
+        row = [KeyboardButton(text=loc) for loc in LOCATIONS[i:i + 2]]
         rows.append(row)
-    return InlineKeyboardMarkup(inline_keyboard=rows)
+    rows.append([KeyboardButton(text="❌ Bekor qilish")])
+    return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True)
 
-# ================= ASOSIY HANDLERLAR =================
+
+def cancel_kb():
+    return ReplyKeyboardMarkup(
+        keyboard=[[KeyboardButton(text="❌ Bekor qilish")]],
+        resize_keyboard=True,
+    )
+
+
+def phone_kb():
+    return ReplyKeyboardMarkup(
+        keyboard=[
+            [KeyboardButton(text="📱 Raqamni yuborish", request_contact=True)],
+            [KeyboardButton(text="❌ Bekor qilish")],
+        ],
+        resize_keyboard=True,
+    )
+
+
+# ================= UMUMIY KOMANDALAR =================
 @dp.message(CommandStart())
 async def cmd_start(message: Message, state: FSMContext):
     await state.clear()
-    await message.answer(
-        f"Assalomu alaykum, <b>{message.from_user.first_name}</b>!\n\n"
-        "<b>Ravot Taxi</b> ga xush kelibsiz.\n"
-        "Boʻka, Mustaqil Oʻzbekiston, Muratali, Olmaliq, Bekobod, Piskent va Toshkent yoʻnalishlarida "
-        "real vaqtda boʻsh mashinalarni toping yoki yoʻlovchi oling.",
-        parse_mode="HTML",
-        reply_markup=main_menu(message.from_user.id),
-    )
-
-@dp.message(F.text == "⬅️ Asosiy menyu")
-async def back_to_main(message: Message, state: FSMContext):
-    await state.clear()
-    await message.answer("Asosiy menyu:", reply_markup=main_menu(message.from_user.id))
-
-@dp.message(F.text == "ℹ️ Loyiha haqida")
-async def about_project(message: Message):
-    await message.answer(
-        "<b>Ravot Taxi</b> — Boʻka va qoʻshni hududlar uchun qulay taksi infratuzilmasi.\n\n"
-        "✅ Yoʻlovchilar uchun 100% bepul.\n"
-        "✅ Haydovchilar uchun 40 kunlik bepul sinov muddati.\n"
-        "✅ Moʻljal va GPS orqali tezkor topish.",
-        parse_mode="HTML",
-    )
-
-# ================= YO'LOVCHI BO'LIMI =================
-@dp.message(F.text == "🔍 Yoʻlovchi menyusi")
-async def open_passenger(message: Message):
-    await message.answer(
-        "Yoʻlovchi menyusi. Buyurtma berish yoki boʻsh mashinalarni koʻrish uchun kerakli tugmani bosing:",
-        parse_mode="HTML",
-        reply_markup=passenger_menu(),
-    )
-
-@dp.message(F.text == "⚡️ Boʻsh mashinalar roʻyxati")
-async def show_active_drivers(message: Message):
-    async with db_pool.acquire() as conn:
-        active = await conn.fetch(
-            "SELECT * FROM drivers WHERE status IN ('🟢 Boʻshman', '🟡 Yoʻlga chiqyapman') ORDER BY updated_at DESC LIMIT 15"
+    driver = await get_driver(message.from_user.id)
+    if driver and not is_sub_active(driver):
+        await message.answer(
+            "⛔ <b>Obuna muddatingiz tugagan!</b>\n\n"
+            "Botdan foydalanish va buyurtmalar olish uchun obunani uzaytiring:\n"
+            f"💰 Narxi: <b>{SUB_PRICE}</b> (30 kun)",
+            parse_mode="HTML",
+            reply_markup=sub_expired_kb(),
         )
-    if not active:
-        await message.answer("Hozircha liniyada boʻsh mashina yoʻq. Birozdan soʻng qayta tekshirib koʻring.")
         return
 
-    text = "<b>Hozirgi boʻsh mashinalar:</b>\n\n"
-    for d in active:
-        text += (
-            f"{d['status']} | <b>{d['from_loc']} → {d['to_loc']}</b>\n"
-            f"👤 {d['full_name']} | 🚘 {d['car_model']} ({d['car_number']})\n"
-            f"📞 Tel: {d['phone']} | 💺 Boʻsh joy: {d['seats']} ta\n"
-            f"📍 Moʻljal: {d['landmark']} | 🕒 {d['updated_at']}\n\n"
-        )
-    await message.answer(text, parse_mode="HTML")
-
-# ================= YO'LOVCHI BUYURTMASI =================
-@dp.message(F.text == "🚕 Taksi chaqirish")
-async def start_order(message: Message, state: FSMContext):
-    await state.set_state(PassengerOrder.from_loc)
-    await message.answer("📍 Qayerdan ketmoqchisiz?", reply_markup=locations_inline("p_from"))
-
-@dp.callback_query(PassengerOrder.from_loc, F.data.startswith("p_from:"))
-async def order_from(call: CallbackQuery, state: FSMContext):
-    from_loc = call.data.split(":", 1)[1]
-    await state.update_data(from_loc=from_loc)
-    await state.set_state(PassengerOrder.to_loc)
-    await call.message.edit_text(
-        f"Qayerdan: <b>{from_loc}</b>\nEndi qayerga borasiz?",
+    await message.answer(
+        "🚕 <b>Ravot Taxi</b> botiga xush kelibsiz!\n\n"
+        "Boʻsh mashinalarni koʻrish uchun <b>Mini App</b> tugmasini bosing yoki quyidagi boʻlimlardan foydalaning.",
         parse_mode="HTML",
-        reply_markup=locations_inline("p_to"),
+        reply_markup=main_menu_kb(is_driver=bool(driver)),
     )
 
-@dp.callback_query(PassengerOrder.to_loc, F.data.startswith("p_to:"))
-async def order_to(call: CallbackQuery, state: FSMContext):
-    to_loc = call.data.split(":", 1)[1]
-    await state.update_data(to_loc=to_loc)
-    rows = [[InlineKeyboardButton(text=f"{n} kishi", callback_data=f"p_seat:{n}") for n in (1, 2, 3, 4)]]
-    await state.set_state(PassengerOrder.seats)
-    await call.message.edit_text(
-        f"Qayerga: <b>{to_loc}</b>\nNecha kishi ketasiz?",
-        parse_mode="HTML",
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
-    )
 
-@dp.callback_query(PassengerOrder.seats, F.data.startswith("p_seat:"))
-async def order_seats(call: CallbackQuery, state: FSMContext):
-    seats = int(call.data.split(":", 1)[1])
-    await state.update_data(seats=seats)
-    await state.set_state(PassengerOrder.phone)
-    await call.message.answer(
-        "📞 Haydovchi siz bilan bogʻlanishi uchun telefon raqamingizni yuboring:",
-        reply_markup=phone_keyboard(),
-    )
+@dp.message(F.text == "❌ Bekor qilish")
+@dp.message(Command("cancel"))
+async def cmd_cancel(message: Message, state: FSMContext):
+    await state.clear()
+    driver = await get_driver(message.from_user.id)
+    if driver and not is_sub_active(driver):
+        await message.answer("Jarayon bekor qilindi.", reply_markup=sub_expired_kb())
+    else:
+        await message.answer("Jarayon bekor qilindi.", reply_markup=main_menu_kb(is_driver=bool(driver)))
 
-@dp.message(PassengerOrder.phone, F.contact)
-async def order_phone_contact(message: Message, state: FSMContext):
-    await send_order_to_drivers(message, state, message.contact.phone_number)
 
-@dp.message(PassengerOrder.phone)
-async def order_phone_text(message: Message, state: FSMContext):
-    await send_order_to_drivers(message, state, message.text.strip())
+# ================= HAYDOVCHI ROʻYXATDAN OʻTISH =================
+@dp.message(F.text == "🚘 Haydovchi boʻlish")
+async def driver_reg_start(message: Message, state: FSMContext):
+    driver = await get_driver(message.from_user.id)
+    if driver:
+        await message.answer("Siz allaqachon haydovchi sifatida roʻyxatdan oʻtgansiz!", reply_markup=main_menu_kb(True))
+        return
+    await state.set_state(DriverReg.full_name)
+    await message.answer("Ism va familiyangizni kiriting:", reply_markup=cancel_kb())
 
-async def send_order_to_drivers(message: Message, state: FSMContext, phone: str):
+
+@dp.message(DriverReg.full_name)
+async def driver_reg_name(message: Message, state: FSMContext):
+    await state.update_data(full_name=message.text.strip())
+    await state.set_state(DriverReg.phone)
+    await message.answer("Telefon raqamingizni yuboring:", reply_markup=phone_kb())
+
+
+@dp.message(DriverReg.phone, F.contact)
+async def driver_reg_phone_contact(message: Message, state: FSMContext):
+    await state.update_data(phone=message.contact.phone_number)
+    await state.set_state(DriverReg.car_model)
+    await message.answer("Mashina rusumini yozing (masalan, Cobalt, Nexia 3):", reply_markup=cancel_kb())
+
+
+@dp.message(DriverReg.phone, F.text)
+async def driver_reg_phone_text(message: Message, state: FSMContext):
+    await state.update_data(phone=message.text.strip())
+    await state.set_state(DriverReg.car_model)
+    await message.answer("Mashina rusumini yozing (masalan, Cobalt, Nexia 3):", reply_markup=cancel_kb())
+
+
+@dp.message(DriverReg.car_model)
+async def driver_reg_model(message: Message, state: FSMContext):
+    await state.update_data(car_model=message.text.strip())
+    await state.set_state(DriverReg.car_number)
+    await message.answer("Mashina davlat raqamini yozing (masalan, 10 A 123 AA):", reply_markup=cancel_kb())
+
+
+@dp.message(DriverReg.car_number)
+async def driver_reg_finish(message: Message, state: FSMContext):
     data = await state.get_data()
-    from_loc = data["from_loc"]
-    to_loc = data["to_loc"]
-    seats = data["seats"]
-    p_id = message.from_user.id
-    p_name = message.from_user.full_name
-
+    trial_end = datetime.now() + timedelta(days=TRIAL_DAYS)
     async with db_pool.acquire() as conn:
-        drivers = await conn.fetch(
-            "SELECT user_id FROM drivers WHERE status IN ('🟢 Boʻshman', '🟡 Yoʻlga chiqyapman')"
-        )
+        await conn.execute("""
+            INSERT INTO drivers (user_id, full_name, phone, car_model, car_number, status, trial_end, updated_at)
+            VALUES ($1, $2, $3, $4, $5, '🔴 Bandman', $6, NOW())
+            ON CONFLICT (user_id) DO UPDATE SET
+                full_name = EXCLUDED.full_name,
+                phone = EXCLUDED.phone,
+                car_model = EXCLUDED.car_model,
+                car_number = EXCLUDED.car_number,
+                updated_at = NOW();
+        """, message.from_user.id, data["full_name"], data["phone"], data["car_model"], message.text.strip(), trial_end)
 
     await state.clear()
     await message.answer(
-        f"✅ <b>Buyurtmangiz yuborildi!</b>\n"
-        f"🗺 {from_loc} → {to_loc} ({seats} kishi)\n"
-        f"📞 Tel: {phone}\n\n"
-        f"Hozirgi {len(drivers)} ta boʻsh haydovchiga xabar yetkazildi. Haydovchi qabul qilishi bilan sizga xabar keladi!",
+        f"✅ <b>Tabriklaymiz, roʻyxatdan oʻtdingiz!</b>\n\n"
+        f"🎁 Sizga <b>{TRIAL_DAYS} kunlik bepul sinov muddati</b> berildi.\n"
+        f"📅 Amal qilish muddati: <b>{trial_end.strftime('%d.%m.%Y')}</b> gacha.\n\n"
+        f"Ishni boshlash uchun <b>«🟢 Boʻshman»</b> tugmasini bosing!",
         parse_mode="HTML",
-        reply_markup=passenger_menu(),
+        reply_markup=main_menu_kb(is_driver=True),
     )
 
-    kb = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="✅ Buyurtmani qabul qilish", callback_data=f"accept:{p_id}:{phone}")]
-    ])
-    for d in drivers:
+
+# ================= PROFIL VA OBUNA TEKSHIRISH =================
+@dp.message(F.text == "👤 Profilim / Obuna")
+async def show_profile(message: Message):
+    driver = await get_driver(message.from_user.id)
+    if not driver:
+        await message.answer("Siz hali haydovchi sifatida roʻyxatdan oʻtmagansiz.", reply_markup=main_menu_kb(False))
+        return
+
+    active = is_sub_active(driver)
+    end_str = driver["trial_end"].strftime("%d.%m.%Y %H:%M") if driver["trial_end"] else "Yoʻq"
+    status_line = "✅ Faol" if active else "⛔ Tugagan (bloklangan)"
+
+    await message.answer(
+        f"👤 <b>Haydovchi profili</b>\n\n"
+        f"Ism: <b>{driver['full_name']}</b>\n"
+        f"Telefon: <b>{driver['phone']}</b>\n"
+        f"Mashina: <b>{driver['car_model']}</b> ({driver['car_number']})\n"
+        f"Holat: <b>{driver['status']}</b>\n\n"
+        f"💳 Obuna holati: <b>{status_line}</b>\n"
+        f"📅 Tugash sanasi: <b>{end_str}</b>",
+        parse_mode="HTML",
+        reply_markup=main_menu_kb(True) if active else sub_expired_kb(),
+    )
+
+
+# ================= HAYDOVCHI HOLATINI OʻZGARTIRISH =================
+@dp.message(F.text.in_(["🟢 Boʻshman", "🟡 Yoʻlga chiqyapman"]))
+async def status_start(message: Message, state: FSMContext):
+    driver = await get_driver(message.from_user.id)
+    if not driver:
+        await message.answer("Avval haydovchi sifatida roʻyxatdan oʻting.", reply_markup=main_menu_kb(False))
+        return
+    if not is_sub_active(driver):
+        await message.answer(
+            "⛔ <b>Obuna muddatingiz tugagan!</b>\n"
+            f"Davom etish uchun <b>{SUB_PRICE}</b> toʻlab obunani uzaytiring.",
+            parse_mode="HTML",
+            reply_markup=sub_expired_kb(),
+        )
+        return
+
+    await state.update_data(new_status=message.text)
+    await state.set_state(DriverStatus.from_loc)
+    await message.answer("Qayerdan yoʻlga chiqasiz?", reply_markup=loc_kb())
+
+
+@dp.message(DriverStatus.from_loc)
+async def status_from(message: Message, state: FSMContext):
+    if message.text not in LOCATIONS:
+        await message.answer("Iltimos, roʻyxatdan tanlang:", reply_markup=loc_kb())
+        return
+    await state.update_data(from_loc=message.text)
+    await state.set_state(DriverStatus.to_loc)
+    await message.answer("Qayerga borasiz?", reply_markup=loc_kb())
+
+
+@dp.message(DriverStatus.to_loc)
+async def status_to(message: Message, state: FSMContext):
+    if message.text not in LOCATIONS:
+        await message.answer("Iltimos, roʻyxatdan tanlang:", reply_markup=loc_kb())
+        return
+    await state.update_data(to_loc=message.text)
+    await state.set_state(DriverStatus.landmark)
+    await message.answer("Aniq moʻljalni yozing (masalan, Bozor oldi, Bekat):", reply_markup=cancel_kb())
+
+
+@dp.message(DriverStatus.landmark)
+async def status_landmark(message: Message, state: FSMContext):
+    await state.update_data(landmark=message.text.strip())
+    await state.set_state(DriverStatus.seats)
+    await message.answer("Nechta boʻsh joy bor? (1, 2, 3 yoki 4):", reply_markup=cancel_kb())
+
+
+@dp.message(DriverStatus.seats)
+async def status_finish(message: Message, state: FSMContext):
+    seats = int(message.text) if message.text.isdigit() else 4
+    data = await state.get_data()
+    async with db_pool.acquire() as conn:
+        await conn.execute("""
+            UPDATE drivers
+            SET status = $1, from_loc = $2, to_loc = $3, landmark = $4, seats = $5, updated_at = NOW()
+            WHERE user_id = $6
+        """, data["new_status"], data["from_loc"], data["to_loc"], data["landmark"], seats, message.from_user.id)
+
+    await state.clear()
+    await message.answer(
+        f"✅ <b>Holatingiz yangilandi!</b>\n"
+        f"{data['new_status']} | {data['from_loc']} → {data['to_loc']}\n"
+        f"📍 Moʻljal: {data['landmark']} | 💺 Joy: {seats} ta",
+        parse_mode="HTML",
+        reply_markup=main_menu_kb(True),
+    )
+
+
+@dp.message(F.text == "🔴 Bandman")
+async def status_busy(message: Message, state: FSMContext):
+    await state.clear()
+    driver = await get_driver(message.from_user.id)
+    if not driver:
+        return
+    if not is_sub_active(driver):
+        await message.answer("⛔ Obuna muddatingiz tugagan!", reply_markup=sub_expired_kb())
+        return
+    async with db_pool.acquire() as conn:
+        await conn.execute("UPDATE drivers SET status = '🔴 Bandman', updated_at = NOW() WHERE user_id = $1", message.from_user.id)
+    await message.answer("🔴 Holatingiz <b>Bandman</b> qilib belgilandi. Mini App da koʻrinmaysiz.", parse_mode="HTML", reply_markup=main_menu_kb(True))
+
+
+# ================= TAKSI CHAQIRISH (BUYURTMA) =================
+@dp.message(F.text == "📞 Taksi chaqirish")
+async def order_start(message: Message, state: FSMContext):
+    await state.set_state(OrderState.from_loc)
+    await message.answer("Qayerdan ketasiz?", reply_markup=loc_kb())
+
+
+@dp.message(OrderState.from_loc)
+async def order_from(message: Message, state: FSMContext):
+    if message.text not in LOCATIONS:
+        await message.answer("Iltimos, roʻyxatdan tanlang:", reply_markup=loc_kb())
+        return
+    await state.update_data(from_loc=message.text)
+    await state.set_state(OrderState.to_loc)
+    await message.answer("Qayerga borasiz?", reply_markup=loc_kb())
+
+
+@dp.message(OrderState.to_loc)
+async def order_to(message: Message, state: FSMContext):
+    if message.text not in LOCATIONS:
+        await message.answer("Iltimos, roʻyxatdan tanlang:", reply_markup=loc_kb())
+        return
+    await state.update_data(to_loc=message.text)
+    await state.set_state(OrderState.phone)
+    await message.answer("Telefon raqamingizni yuboring:", reply_markup=phone_kb())
+
+
+@dp.message(OrderState.phone, F.contact)
+@dp.message(OrderState.phone, F.text)
+async def order_finish(message: Message, state: FSMContext):
+    phone = message.contact.phone_number if message.contact else message.text.strip()
+    data = await state.get_data()
+    await state.clear()
+
+    # Faqat obunasi faol va boʻsh haydovchilarga yuboriladi
+    async with db_pool.acquire() as conn:
+        active_drivers = await conn.fetch("""
+            SELECT user_id FROM drivers
+            WHERE trial_end > NOW()
+              AND status IN ('🟢 Boʻshman', '🟡 Yoʻlga chiqyapman')
+        """)
+
+    text = (
+        f"🚨 <b>Yangi buyurtma!</b>\n\n"
+        f"📍 Yoʻnalish: <b>{data['from_loc']} → {data['to_loc']}</b>\n"
+        f"📞 Telefon: <b>{phone}</b>\n"
+        f"👤 Yoʻlovchi: {message.from_user.full_name}"
+    )
+    sent_count = 0
+    for row in active_drivers:
         try:
-            await bot.send_message(
-                d["user_id"],
-                f"🆕 <b>YANGI BUYURTMA!</b>\n\n"
-                f"👤 Yoʻlovchi: {p_name}\n"
-                f"🗺 Yoʻnalish: <b>{from_loc} → {to_loc}</b>\n"
-                f"💺 Joy: {seats} kishi\n"
-                f"📞 Tel: {phone}",
-                parse_mode="HTML",
-                reply_markup=kb,
-            )
+            await bot.send_message(row["user_id"], text, parse_mode="HTML")
+            sent_count += 1
         except Exception:
             pass
 
-@dp.callback_query(F.data.startswith("accept:"))
-async def accept_order(call: CallbackQuery):
-    _, p_id_str, p_phone = call.data.split(":", 2)
-    p_id = int(p_id_str)
-    async with db_pool.acquire() as conn:
-        d = await conn.fetchrow("SELECT * FROM drivers WHERE user_id = $1", call.from_user.id)
-    if not d:
-        await call.answer("Avval haydovchi sifatida roʻyxatdan oʻting!", show_alert=True)
+    driver = await get_driver(message.from_user.id)
+    await message.answer(
+        f"✅ Buyurtmangiz <b>{sent_count} ta</b> boʻsh haydovchiga yuborildi!\nTez orada siz bilan bogʻlanishadi.",
+        parse_mode="HTML",
+        reply_markup=main_menu_kb(is_driver=bool(driver)),
+    )
+
+
+# ================= OBUNA VA TOʻLOV (CHEK) TIZIMI =================
+@dp.message(F.text == "💳 Obunani uzaytirish")
+async def start_payment(message: Message, state: FSMContext):
+    text = (
+        f"💳 <b>Ravot Taxi — Oylik obuna</b>\n\n"
+        f"💰 Narxi: <b>{SUB_PRICE}</b> ({SUB_DAYS} kun)\n"
+        f"💳 Karta raqam: <code>{CARD_NUMBER}</code>\n"
+        f"👤 Karta egasi: <b>{CARD_OWNER}</b>\n\n"
+        f"Toʻlovni amalga oshirgach, <b>chek skrinshotini (rasmini)</b> shu yerga yuboring."
+    )
+    await state.set_state(PaymentState.waiting_for_receipt)
+    await message.answer(text, parse_mode="HTML", reply_markup=cancel_kb())
+
+
+@dp.message(PaymentState.waiting_for_receipt, F.photo)
+async def receive_receipt(message: Message, state: FSMContext):
+    user_id = message.from_user.id
+    full_name = message.from_user.full_name or "Nomaʼlum"
+    username = f"@{message.from_user.username}" if message.from_user.username else "yoʻq"
+    photo_id = message.photo[-1].file_id
+
+    if not ADMIN_ID:
+        await message.answer("⚠️ Admin ID sozlanmagan. Iltimos, adminga murojaat qiling.")
+        await state.clear()
         return
 
-    await call.message.edit_text(
-        f"✅ <b>Buyurtmani qabul qildingiz!</b>\n📞 Yoʻlovchi raqami: {p_phone}",
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [
+            InlineKeyboardButton(text=f"✅ Tasdiqlash (+{SUB_DAYS} kun)", callback_data=f"pay_ok:{user_id}"),
+            InlineKeyboardButton(text="❌ Rad etish", callback_data=f"pay_no:{user_id}"),
+        ]
+    ])
+
+    caption = (
+        f"🧾 <b>Yangi toʻlov cheki!</b>\n\n"
+        f"👤 Haydovchi: <b>{full_name}</b>\n"
+        f"🆔 ID: <code>{user_id}</code>\n"
+        f"🔗 Username: {username}\n"
+        f"💰 Summa: <b>{SUB_PRICE}</b>"
+    )
+
+    await bot.send_photo(chat_id=ADMIN_ID, photo=photo_id, caption=caption, parse_mode="HTML", reply_markup=kb)
+    await state.clear()
+
+    driver = await get_driver(user_id)
+    await message.answer(
+        "✅ <b>Chekingiz qabul qilindi va adminga yuborildi!</b>\n"
+        f"Tasdiqlangandan soʻng obunangiz avtomatik <b>{SUB_DAYS} kunga</b> uzaytiriladi.",
+        parse_mode="HTML",
+        reply_markup=main_menu_kb(True) if (driver and is_sub_active(driver)) else sub_expired_kb(),
+    )
+
+
+@dp.message(PaymentState.waiting_for_receipt)
+async def invalid_receipt(message: Message):
+    await message.answer("❗ Iltimos, toʻlov chekini <b>rasm (skrinshot)</b> koʻrinishida yuboring.", parse_mode="HTML")
+
+
+@dp.callback_query(F.data.startswith("pay_ok:"))
+async def approve_payment(callback: CallbackQuery):
+    if callback.from_user.id != ADMIN_ID:
+        await callback.answer("Bu tugma faqat admin uchun!", show_alert=True)
+        return
+
+    driver_id = int(callback.data.split(":")[1])
+    async with db_pool.acquire() as conn:
+        row = await conn.fetchrow("SELECT trial_end FROM drivers WHERE user_id = $1", driver_id)
+        now = datetime.now()
+        if row and row["trial_end"] and row["trial_end"] > now:
+            new_end = row["trial_end"] + timedelta(days=SUB_DAYS)
+        else:
+            new_end = now + timedelta(days=SUB_DAYS)
+        await conn.execute("UPDATE drivers SET trial_end = $1 WHERE user_id = $2", new_end, driver_id)
+
+    date_str = new_end.strftime("%d.%m.%Y")
+    await callback.message.edit_caption(
+        caption=(callback.message.caption or "") + f"\n\n✅ <b>TASDIQLANDI!</b> (+{SUB_DAYS} kun → {date_str} gacha)",
         parse_mode="HTML",
     )
     try:
         await bot.send_message(
-            p_id,
-            f"🚖 <b>Haydovchi topildi!</b>\n\n"
-            f"👤 Haydovchi: {d['full_name']}\n"
-            f"🚘 Mashina: {d['car_model']} ({d['car_number']})\n"
-            f"📞 Tel: {d['phone']}",
+            chat_id=driver_id,
+            text=f"🎉 <b>Toʻlovingiz tasdiqlandi!</b>\nObunangiz <b>{date_str}</b> gacha uzaytirildi. Oq yoʻl! 🚕",
+            parse_mode="HTML",
+            reply_markup=main_menu_kb(True),
+        )
+    except Exception:
+        pass
+    await callback.answer(f"Tasdiqlandi (+{SUB_DAYS} kun)!")
+
+
+@dp.callback_query(F.data.startswith("pay_no:"))
+async def reject_payment(callback: CallbackQuery):
+    if callback.from_user.id != ADMIN_ID:
+        await callback.answer("Bu tugma faqat admin uchun!", show_alert=True)
+        return
+
+    driver_id = int(callback.data.split(":")[1])
+    await callback.message.edit_caption(
+        caption=(callback.message.caption or "") + "\n\n❌ <b>RAD ETILDI</b>",
+        parse_mode="HTML",
+    )
+    try:
+        await bot.send_message(
+            chat_id=driver_id,
+            text="❌ <b>Toʻlov chekingiz rad etildi.</b>\nIltimos, chekni tekshirib qayta yuboring yoki adminga murojaat qiling.",
             parse_mode="HTML",
         )
     except Exception:
         pass
+    await callback.answer("Rad etildi!")
 
-# ================= HAYDOVCHINI RO'YXATDAN O'TKAZISH =================
-@dp.message(F.text == "🚖 Haydovchi menyusi")
-async def open_driver(message: Message, state: FSMContext):
-    uid = message.from_user.id
-    async with db_pool.acquire() as conn:
-        driver = await conn.fetchrow("SELECT * FROM drivers WHERE user_id = $1", uid)
 
-    if not driver:
-        await state.set_state(DriverRegister.phone)
-        await message.answer(
-            "🚖 <b>Haydovchi sifatida roʻyxatdan oʻtish</b>\n\n"
-            "Boshlash uchun pastdagi tugma orqali telefon raqamingizni yuboring:",
-            parse_mode="HTML",
-            reply_markup=phone_keyboard(),
-        )
-        return
-
-    await message.answer(
-        f"Xush kelibsiz, <b>{driver['full_name']}</b>!\n"
-        f"🚘 Mashina: {driver['car_model']} ({driver['car_number']})\n"
-        "Holatingizni yoki yoʻnalishingizni yangilang:",
-        parse_mode="HTML",
-        reply_markup=driver_menu(),
-    )
-
-@dp.message(DriverRegister.phone, F.contact)
-async def reg_phone_contact(message: Message, state: FSMContext):
-    await state.update_data(phone=message.contact.phone_number)
-    await state.set_state(DriverRegister.car_model)
-    await message.answer("🚘 Mashinangiz rusumi va rangini yozing (masalan: <i>Oq Cobalt</i>):", parse_mode="HTML")
-
-@dp.message(DriverRegister.phone)
-async def reg_phone_text(message: Message, state: FSMContext):
-    await state.update_data(phone=message.text.strip())
-    await state.set_state(DriverRegister.car_model)
-    await message.answer("🚘 Mashinangiz rusumi va rangini yozing (masalan: <i>Oq Cobalt</i>):", parse_mode="HTML")
-
-@dp.message(DriverRegister.car_model)
-async def reg_car_model(message: Message, state: FSMContext):
-    await state.update_data(car_model=message.text.strip())
-    await state.set_state(DriverRegister.car_number)
-    await message.answer("🔢 Mashinangiz davlat raqamini yozing (masalan: <i>10 A 123 BB</i>):", parse_mode="HTML")
-
-@dp.message(DriverRegister.car_number)
-async def reg_car_number(message: Message, state: FSMContext):
-    data = await state.get_data()
-    uid = message.from_user.id
-    car_number = message.text.strip().upper()
-    trial_end = (datetime.now() + timedelta(days=40)).strftime("%d.%m.%Y")
-    now_str = datetime.now().strftime("%H:%M")
-
-    async with db_pool.acquire() as conn:
-        await conn.execute("""
-            INSERT INTO drivers (user_id, full_name, phone, car_model, car_number, status, trial_end, updated_at)
-            VALUES ($1, $2, $3, $4, $5, '🔴 Bandman', $6, $7)
-            ON CONFLICT (user_id) DO UPDATE SET
-                phone = EXCLUDED.phone,
-                car_model = EXCLUDED.car_model,
-                car_number = EXCLUDED.car_number,
-                updated_at = EXCLUDED.updated_at;
-        """, uid, message.from_user.full_name, data["phone"], data["car_model"], car_number, trial_end, now_str)
-
-    await state.clear()
-    await message.answer(
-        "🎉 <b>Muvaffaqiyatli roʻyxatdan oʻtdingiz!</b>\n\n"
-        f"👤 Ism: {message.from_user.full_name}\n"
-        f"📞 Tel: {data['phone']}\n"
-        f"🚘 Mashina: {data['car_model']} ({car_number})\n"
-        f"🎁 <b>40 kunlik bepul obuna</b> faollashtirildi (amal qilish muddati: <b>{trial_end}</b> gacha).",
-        parse_mode="HTML",
-        reply_markup=driver_menu(),
-    )
-
-# ================= HAYDOVCHI BOSHQARUVI =================
-@dp.message(F.text.in_({"🟢 Boʻshman", "🟡 Yoʻlga chiqyapman", "🔴 Bandman"}))
-async def update_status(message: Message):
-    uid = message.from_user.id
-    now_str = datetime.now().strftime("%H:%M")
-    async with db_pool.acquire() as conn:
-        res = await conn.execute(
-            "UPDATE drivers SET status = $1, updated_at = $2 WHERE user_id = $3",
-            message.text, now_str, uid
-        )
-    if res == "UPDATE 0":
-        await message.answer("Avval «🚖 Haydovchi menyusi» orqali roʻyxatdan oʻting.")
-        return
-    await message.answer(f"Holatingiz yangilandi: <b>{message.text}</b>", parse_mode="HTML")
-
-@dp.message(F.text == "📅 Obuna holatim")
-async def subscription_info(message: Message):
-    async with db_pool.acquire() as conn:
-        d = await conn.fetchrow("SELECT * FROM drivers WHERE user_id = $1", message.from_user.id)
-    if not d:
-        await message.answer("Avval haydovchi sifatida roʻyxatdan oʻting.")
-        return
-    await message.answer(
-        f"👤 Haydovchi: <b>{d['full_name']}</b>\n"
-        f"🚘 Mashina: {d['car_model']} ({d['car_number']})\n"
-        f"📞 Tel: {d['phone']}\n"
-        f"🎁 40 kunlik bepul obuna muddati: <b>{d['trial_end']}</b> gacha\n"
-        f"🗺 Yoʻnalish: {d['from_loc']} → {d['to_loc']}\n"
-        f"📍 Moʻljal: {d['landmark']}",
-        parse_mode="HTML",
-    )
-
-@dp.message(F.location)
-async def handle_gps_location(message: Message):
-    now_str = datetime.now().strftime("%H:%M")
-    async with db_pool.acquire() as conn:
-        res = await conn.execute(
-            "UPDATE drivers SET lat = $1, lon = $2, updated_at = $3 WHERE user_id = $4",
-            message.location.latitude, message.location.longitude, now_str, message.from_user.id
-        )
-    if res == "UPDATE 0":
-        await message.answer("Avval «🚖 Haydovchi menyusi» orqali roʻyxatdan oʻting.")
-        return
-    await message.answer("✅ GPS lokatsiyangiz bazaga saqlandi!")
-
-@dp.message(F.text == "🗺 Yoʻnalishni belgilash")
-async def set_route_start(message: Message, state: FSMContext):
-    await state.set_state(DriverRoute.from_loc)
-    await message.answer("Qayerdan yoʻlga chiqyapsiz?", reply_markup=locations_inline("from"))
-
-@dp.callback_query(DriverRoute.from_loc, F.data.startswith("from:"))
-async def set_from_loc(call: CallbackQuery, state: FSMContext):
-    from_loc = call.data.split(":", 1)[1]
-    await state.update_data(from_loc=from_loc)
-    await state.set_state(DriverRoute.to_loc)
-    await call.message.edit_text(
-        f"Qayerdan: <b>{from_loc}</b>\nEndi qayerga borishingizni tanlang:",
-        parse_mode="HTML",
-        reply_markup=locations_inline("to"),
-    )
-
-@dp.callback_query(DriverRoute.to_loc, F.data.startswith("to:"))
-async def set_to_loc(call: CallbackQuery, state: FSMContext):
-    to_loc = call.data.split(":", 1)[1]
-    data = await state.get_data()
-    from_loc = data["from_loc"]
-    await state.update_data(to_loc=to_loc)
-
-    marks = LANDMARKS.get(from_loc, ["Markaz"])
-    rows = [[InlineKeyboardButton(text=m, callback_data=f"mark:{m}")] for m in marks]
-    await state.set_state(DriverRoute.landmark)
-    await call.message.edit_text(
-        f"Yoʻnalish: <b>{from_loc} → {to_loc}</b>\nHozirgi moʻljalingizni tanlang:",
-        parse_mode="HTML",
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
-    )
-
-@dp.callback_query(DriverRoute.landmark, F.data.startswith("mark:"))
-async def set_landmark(call: CallbackQuery, state: FSMContext):
-    landmark = call.data.split(":", 1)[1]
-    await state.update_data(landmark=landmark)
-    rows = [[InlineKeyboardButton(text=f"{n} ta", callback_data=f"seat:{n}") for n in (1, 2, 3, 4)]]
-    await state.set_state(DriverRoute.seats)
-    await call.message.edit_text(
-        f"Moʻljal: <b>{landmark}</b>\nNechta boʻsh joy bor?",
-        parse_mode="HTML",
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
-    )
-
-@dp.callback_query(DriverRoute.seats, F.data.startswith("seat:"))
-async def set_seats(call: CallbackQuery, state: FSMContext):
-    seats = int(call.data.split(":", 1)[1])
-    data = await state.get_data()
-    now_str = datetime.now().strftime("%H:%M")
-
-    async with db_pool.acquire() as conn:
-        await conn.execute("""
-            UPDATE drivers
-            SET from_loc = $1, to_loc = $2, landmark = $3, seats = $4,
-                status = '🟢 Boʻshman', updated_at = $5
-            WHERE user_id = $6
-        """, data["from_loc"], data["to_loc"], data["landmark"], seats, now_str, call.from_user.id)
-
-    await state.clear()
-    await call.message.edit_text(
-        "✅ <b>Maʼlumotlaringiz bazaga saqlandi!</b>\n\n"
-        f"🗺 Yoʻnalish: {data['from_loc']} → {data['to_loc']}\n"
-        f"📍 Moʻljal: {data['landmark']}\n"
-        f"💺 Boʻsh joy: {seats} ta\n"
-        f"Holat: 🟢 Boʻshman",
-        parse_mode="HTML",
-    )
-
-# ================= ADMIN PANEL =================
-@dp.message(F.text == "👑 Admin panel")
-@dp.message(Command("admin"))
-async def admin_panel(message: Message):
-    if message.from_user.id != ADMIN_ID:
-        await message.answer("⛔️ Sizda admin huquqi yoʻq.")
-        return
-
-    async with db_pool.acquire() as conn:
-        total = await conn.fetchval("SELECT COUNT(*) FROM drivers")
-        online = await conn.fetchval("SELECT COUNT(*) FROM drivers WHERE status != '🔴 Bandman'")
-
-    await message.answer(
-        "👑 <b>Ravot Taxi — Admin Panel</b>\n\n"
-        f"👥 Jami roʻyxatdan oʻtgan haydovchilar: <b>{total}</b>\n"
-        f"🟢 Hozir liniyada: <b>{online}</b>\n"
-        f"💾 Baza: PostgreSQL (ulangan)\n"
-        f"🌐 API: <code>https://ravot-taxi-bot-production.up.railway.app/api/drivers</code>",
-        parse_mode="HTML",
-    )
-
-# ================= MINI APP API (AIOHTTP) =================
+# ================= AIOHTTP API (MINI APP UCHUN) =================
 async def api_drivers(request):
     async with db_pool.acquire() as conn:
-        rows = await conn.fetch(
-            "SELECT user_id, full_name, phone, car_model, car_number, status, from_loc, to_loc, landmark, seats, updated_at, lat, lon "
-            "FROM drivers WHERE status IN ('🟢 Boʻshman', '🟡 Yoʻlga chiqyapman') ORDER BY updated_at DESC"
-        )
-    data = [dict(r) for r in rows]
+        rows = await conn.fetch("""
+            SELECT full_name, phone, car_model, car_number, status, from_loc, to_loc, landmark, seats, updated_at
+            FROM drivers
+            WHERE trial_end > NOW()
+              AND status IN ('🟢 Boʻshman', '🟡 Yoʻlga chiqyapman')
+            ORDER BY updated_at DESC
+        """)
+    drivers = []
+    for r in rows:
+        drivers.append({
+            "full_name": r["full_name"],
+            "phone": r["phone"],
+            "car_model": r["car_model"],
+            "car_number": r["car_number"],
+            "status": r["status"],
+            "from_loc": r["from_loc"],
+            "to_loc": r["to_loc"],
+            "landmark": r["landmark"],
+            "seats": r["seats"],
+            "updated_at": r["updated_at"].strftime("%H:%M") if r["updated_at"] else "",
+        })
     return web.json_response(
-        {"drivers": data},
+        {"drivers": drivers},
         headers={"Access-Control-Allow-Origin": "*"},
     )
 
-async def api_health(request):
-    return web.json_response({"status": "ok"}, headers={"Access-Control-Allow-Origin": "*"})
 
-async def start_api():
+async def start_web_server():
     app = web.Application()
-    app.router.add_get("/", api_health)
     app.router.add_get("/api/drivers", api_drivers)
+    app.router.add_get("/", lambda r: web.Response(text="Ravot Taxi API is running!"))
     runner = web.AppRunner(app)
     await runner.setup()
     port = int(os.getenv("PORT", "8080"))
     site = web.TCPSite(runner, "0.0.0.0", port)
     await site.start()
-    logging.info(f"API server {port}-portda ishga tushdi!")
+
 
 # ================= ISHGA TUSHIRISH =================
 async def main():
     await init_db()
-    await start_api()
-    print("Ravot Taxi bot + API ishga tushdi...")
+    await start_web_server()
+    logging.info("Ravot Taxi bot ishga tushdi!")
     await dp.start_polling(bot)
+
 
 if __name__ == "__main__":
     asyncio.run(main())
