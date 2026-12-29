@@ -94,7 +94,6 @@ async def init_db():
                 updated_at TIMESTAMP DEFAULT NOW()
             );
         """)
-        # Eski jadvalda yetishmayotgan ustunlarni avtomatik qoʻshish
         await conn.execute("ALTER TABLE drivers ADD COLUMN IF NOT EXISTS from_loc TEXT;")
         await conn.execute("ALTER TABLE drivers ADD COLUMN IF NOT EXISTS to_loc TEXT;")
         await conn.execute("ALTER TABLE drivers ADD COLUMN IF NOT EXISTS landmark TEXT;")
@@ -113,24 +112,37 @@ async def get_driver(user_id: int):
         return await conn.fetchrow("SELECT * FROM drivers WHERE user_id = $1", user_id)
 
 
-def is_sub_active(driver) -> bool:
-    if not driver or not driver["trial_end"]:
-        return False
-    trial_end = driver["trial_end"]
-    if isinstance(trial_end, str):
+def parse_dt(value) -> datetime | None:
+    """Bazadan str yoki datetime kelishidan qat'iy nazar xatosiz datetime qaytaradi."""
+    if not value:
+        return None
+    if isinstance(value, datetime):
+        return value.replace(tzinfo=None)
+    if isinstance(value, str):
         try:
-            trial_end = datetime.fromisoformat(trial_end.replace("Z", ""))
+            return datetime.fromisoformat(value.replace("Z", "")).replace(tzinfo=None)
         except ValueError:
-            return False
+            return None
+    return None
+
+
+def is_sub_active(driver) -> bool:
+    if not driver:
+        return False
+    # Admin (bot egasi) uchun mutlaqo tekin va cheksiz!
+    if driver["user_id"] == ADMIN_ID:
+        return True
+    trial_end = parse_dt(driver["trial_end"])
+    if not trial_end:
+        return False
     return trial_end > datetime.now()
-    
 
 
 # ================= KLAVIATURALAR =================
 def main_menu_kb(is_driver: bool = False):
     buttons = [
         [KeyboardButton(text="🚕 Taksi topish (Mini App)", web_app=WebAppInfo(url=MINI_APP_URL))],
-        [KeyboardButton(text="📞 Taksi chaqirish")],
+        [KeyboardButton(text="📋 Haydovchilar roʻyxati"), KeyboardButton(text="📞 Taksi chaqirish")],
     ]
     if is_driver:
         buttons.append([KeyboardButton(text="🟢 Boʻshman"), KeyboardButton(text="🟡 Yoʻlga chiqyapman")])
@@ -194,7 +206,7 @@ async def cmd_start(message: Message, state: FSMContext):
 
     await message.answer(
         "🚕 <b>Ravot Taxi</b> botiga xush kelibsiz!\n\n"
-        "Boʻsh mashinalarni koʻrish uchun <b>Mini App</b> tugmasini bosing yoki quyidagi boʻlimlardan foydalaning.",
+        "Boʻsh mashinalarni koʻrish uchun <b>Mini App</b> yoki <b>📋 Haydovchilar roʻyxati</b> tugmasini bosing.",
         parse_mode="HTML",
         reply_markup=main_menu_kb(is_driver=bool(driver)),
     )
@@ -209,6 +221,62 @@ async def cmd_cancel(message: Message, state: FSMContext):
         await message.answer("Jarayon bekor qilindi.", reply_markup=sub_expired_kb())
     else:
         await message.answer("Jarayon bekor qilindi.", reply_markup=main_menu_kb(is_driver=bool(driver)))
+
+
+# ================= HAYDOVCHILAR ROʻYXATI (BOʻSH / BAND) =================
+@dp.message(F.text == "📋 Haydovchilar roʻyxati")
+async def show_drivers_list(message: Message):
+    async with db_pool.acquire() as conn:
+        rows = await conn.fetch("""
+            SELECT user_id, full_name, phone, car_model, car_number, status, from_loc, to_loc, landmark, seats, trial_end
+            FROM drivers
+            ORDER BY
+                CASE
+                    WHEN status = '🟢 Boʻshman' THEN 1
+                    WHEN status = '🟡 Yoʻlga chiqyapman' THEN 2
+                    ELSE 3
+                END,
+                updated_at DESC
+        """)
+
+    active_rows = []
+    for r in rows:
+        if r["user_id"] == ADMIN_ID:
+            active_rows.append(r)
+        else:
+            dt = parse_dt(r["trial_end"])
+            if dt and dt > datetime.now():
+                active_rows.append(r)
+
+    if not active_rows:
+        await message.answer("Hozircha roʻyxatda haydovchilar yoʻq.")
+        return
+
+    free_count = sum(1 for r in active_rows if r["status"] in ("🟢 Boʻshman", "🟡 Yoʻlga chiqyapman"))
+    busy_count = len(active_rows) - free_count
+
+    lines = [
+        f"📋 <b>Haydovchilar roʻyxati</b>",
+        f"🟢 Boʻsh/Yoʻlga chiqyapman: <b>{free_count}</b> | 🔴 Band: <b>{busy_count}</b>\n",
+    ]
+    for i, r in enumerate(active_rows, 1):
+        status = r["status"] or "🔴 Bandman"
+        name = r["full_name"] or "Haydovchi"
+        car = f"{r['car_model'] or ''} ({r['car_number'] or ''})".strip()
+        phone = r["phone"] or ""
+        route = ""
+        if r["from_loc"] and r["to_loc"] and status != "🔴 Bandman":
+            route = f"\n   📍 {r['from_loc']} → {r['to_loc']}"
+            if r["landmark"]:
+                route += f" ({r['landmark']})"
+            if r["seats"]:
+                route += f" | 💺 {r['seats']} ta joy"
+        lines.append(
+            f"{i}. {status} — <b>{name}</b>\n"
+            f"   🚘 {car} | 📞 {phone}{route}"
+        )
+
+    await message.answer("\n".join(lines), parse_mode="HTML")
 
 
 # ================= HAYDOVCHI ROʻYXATDAN OʻTISH =================
@@ -285,9 +353,11 @@ async def show_profile(message: Message):
         await message.answer("Siz hali haydovchi sifatida roʻyxatdan oʻtmagansiz.", reply_markup=main_menu_kb(False))
         return
 
+    is_admin = driver["user_id"] == ADMIN_ID
     active = is_sub_active(driver)
-    end_str = driver["trial_end"].strftime("%d.%m.%Y %H:%M") if driver["trial_end"] else "Yoʻq"
-    status_line = "✅ Faol" if active else "⛔ Tugagan (bloklangan)"
+    end_dt = parse_dt(driver["trial_end"])
+    end_str = "♾ Cheksiz (Admin)" if is_admin else (end_dt.strftime("%d.%m.%Y %H:%M") if end_dt else "Yoʻq")
+    status_line = "👑 Admin (bepul)" if is_admin else ("✅ Faol" if active else "⛔ Tugagan (bloklangan)")
 
     await message.answer(
         f"👤 <b>Haydovchi profili</b>\n\n"
@@ -421,9 +491,8 @@ async def order_finish(message: Message, state: FSMContext):
 
     async with db_pool.acquire() as conn:
         active_drivers = await conn.fetch("""
-            SELECT user_id FROM drivers
-            WHERE trial_end > NOW()
-              AND status IN ('🟢 Boʻshman', '🟡 Yoʻlga chiqyapman')
+            SELECT user_id, trial_end FROM drivers
+            WHERE status IN ('🟢 Boʻshman', '🟡 Yoʻlga chiqyapman')
         """)
 
     text = (
@@ -434,11 +503,13 @@ async def order_finish(message: Message, state: FSMContext):
     )
     sent_count = 0
     for row in active_drivers:
-        try:
-            await bot.send_message(row["user_id"], text, parse_mode="HTML")
-            sent_count += 1
-        except Exception:
-            pass
+        dt = parse_dt(row["trial_end"])
+        if row["user_id"] == ADMIN_ID or (dt and dt > datetime.now()):
+            try:
+                await bot.send_message(row["user_id"], text, parse_mode="HTML")
+                sent_count += 1
+            except Exception:
+                pass
 
     driver = await get_driver(message.from_user.id)
     await message.answer(
@@ -516,8 +587,9 @@ async def approve_payment(callback: CallbackQuery):
     async with db_pool.acquire() as conn:
         row = await conn.fetchrow("SELECT trial_end FROM drivers WHERE user_id = $1", driver_id)
         now = datetime.now()
-        if row and row["trial_end"] and row["trial_end"] > now:
-            new_end = row["trial_end"] + timedelta(days=SUB_DAYS)
+        old_end = parse_dt(row["trial_end"]) if row else None
+        if old_end and old_end > now:
+            new_end = old_end + timedelta(days=SUB_DAYS)
         else:
             new_end = now + timedelta(days=SUB_DAYS)
         await conn.execute("UPDATE drivers SET trial_end = $1 WHERE user_id = $2", new_end, driver_id)
@@ -566,26 +638,28 @@ async def api_drivers(request):
     try:
         async with db_pool.acquire() as conn:
             rows = await conn.fetch("""
-                SELECT full_name, phone, car_model, car_number, status, from_loc, to_loc, landmark, seats, updated_at
+                SELECT user_id, full_name, phone, car_model, car_number, status, from_loc, to_loc, landmark, seats, trial_end, updated_at
                 FROM drivers
-                WHERE trial_end > NOW()
-                  AND status IN ('🟢 Boʻshman', '🟡 Yoʻlga chiqyapman')
+                WHERE status IN ('🟢 Boʻshman', '🟡 Yoʻlga chiqyapman')
                 ORDER BY updated_at DESC
             """)
         drivers = []
+        now = datetime.now()
         for r in rows:
-            drivers.append({
-                "full_name": r["full_name"] or "",
-                "phone": r["phone"] or "",
-                "car_model": r["car_model"] or "",
-                "car_number": r["car_number"] or "",
-                "status": r["status"] or "",
-                "from_loc": r["from_loc"] or "",
-                "to_loc": r["to_loc"] or "",
-                "landmark": r["landmark"] or "",
-                "seats": r["seats"] or 4,
-                "updated_at": r["updated_at"].strftime("%H:%M") if r["updated_at"] else "",
-            })
+            dt = parse_dt(r["trial_end"])
+            if r["user_id"] == ADMIN_ID or (dt and dt > now):
+                drivers.append({
+                    "full_name": r["full_name"] or "",
+                    "phone": r["phone"] or "",
+                    "car_model": r["car_model"] or "",
+                    "car_number": r["car_number"] or "",
+                    "status": r["status"] or "",
+                    "from_loc": r["from_loc"] or "",
+                    "to_loc": r["to_loc"] or "",
+                    "landmark": r["landmark"] or "",
+                    "seats": r["seats"] or 4,
+                    "updated_at": r["updated_at"].strftime("%H:%M") if r["updated_at"] else "",
+                })
         return web.json_response(
             {"drivers": drivers},
             headers={"Access-Control-Allow-Origin": "*"},
