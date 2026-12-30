@@ -71,7 +71,6 @@ T = {
         "sub_expired": "⛔ <b>Obuna muddatingiz tugagan!</b>\n\nDavom etish uchun obunani uzaytiring: <b>{price}</b> ({days} kun)",
         "banned": "⛔ <b>Siz admin tomonidan bloklangansiz.</b>",
         "muted": "⏳ <b>Sizga vaqtinchalik cheklov qoʻyilgan.</b>\nTugash vaqti: <b>{until}</b>",
-        "pending": "⏳ <b>Arizangiz koʻrib chiqilmoqda.</b>\nAdmin tasdiqlashi bilan sizga xabar beramiz!",
         "feedback_txt": "📣 <b>Talab va takliflar guruhi</b>\n\nFikr, taklif yoki shikoyatingiz boʻlsa, guruhimizga yozishingiz mumkin:",
         "feedback_btn": "💬 Guruhga qoʻshilish",
         "ask_from": "Qayerdan?",
@@ -87,7 +86,7 @@ T = {
         "reg_model": "Mashina rusumini yozing (masalan, Cobalt, Nexia 3):",
         "reg_num": "Mashina davlat raqamini yozing (masalan, 10 A 123 AA):",
         "reg_photo": "📸 <b>Mashinangiz rasmini (raqami koʻringan holda)</b> yuboring:",
-        "reg_done": "✅ <b>Arizangiz adminga yuborildi!</b> Tasdiqlangach xabar beramiz.",
+        "reg_done": "🎉 <b>Tabriklaymiz, roʻyxatdan oʻtdingiz!</b>\n\n🎁 Sizga <b>{days} kunlik bepul sinov muddati</b> berildi ({date} gacha).\nIshni boshlash uchun <b>«🟢 Boʻshman»</b> tugmasini bosing!",
         "send_photo": "❗ Iltimos, rasm (foto) koʻrinishida yuboring.",
         "status_ok": "✅ <b>Holatingiz yangilandi!</b>\n{st} | {fr} → {to}\n📍 {lm} | 💺 {seats}",
         "busy_ok": "🔴 Holatingiz <b>Bandman</b> qilib belgilandi.",
@@ -116,7 +115,6 @@ T = {
         "sub_expired": "⛔ <b>Обуна муддатингиз тугаган!</b>\n\nДавом этиш учун обунани узайтиринг: <b>{price}</b> ({days} кун)",
         "banned": "⛔ <b>Сиз админ томонидан блоклангансиз.</b>",
         "muted": "⏳ <b>Сизга вақтинчалик чеклов қўйилган.</b>\nТугаш вақти: <b>{until}</b>",
-        "pending": "⏳ <b>Аризангиз кўриб чиқилмоқда.</b>\nАдмин тасдиқлаши билан хабар берамиз!",
         "feedback_txt": "📣 <b>Талаб ва таклифлар гуруҳи</b>\n\nФикр, таклиф ёки шикоятингиз бўлса, гуруҳимизга ёзишингиз мумкин:",
         "feedback_btn": "💬 Гуруҳга қўшилиш",
         "ask_from": "Қаердан?",
@@ -132,7 +130,7 @@ T = {
         "reg_model": "Машина русумини ёзинг (масалан, Cobalt, Nexia 3):",
         "reg_num": "Машина давлат рақамини ёзинг (масалан, 10 A 123 AA):",
         "reg_photo": "📸 <b>Машинангиз расмини (рақами кўринган ҳолда)</b> юборинг:",
-        "reg_done": "✅ <b>Аризангиз админга юборилди!</b> Тасдиқлангач хабар берамиз.",
+        "reg_done": "🎉 <b>Табриклаймиз, рўйхатдан ўтдингиз!</b>\n\n🎁 Сизга <b>{days} кунлик бепул синов муддати</b> берилди ({date} гача).\nИшни бошлаш учун <b>«🟢 Бўшман»</b> тугмасини босинг!",
         "send_photo": "❗ Илтимос, расм (фото) кўринишида юборинг.",
         "status_ok": "✅ <b>Ҳолатингиз янгиланди!</b>\n{st} | {fr} → {to}\n📍 {lm} | 💺 {seats}",
         "busy_ok": "🔴 Ҳолатингиз <b>Бандман</b> қилиб белгиланди.",
@@ -161,7 +159,6 @@ T = {
         "sub_expired": "⛔ <b>Срок вашей подписки истёк!</b>\n\nДля продолжения продлите подписку: <b>{price}</b> ({days} дней)",
         "banned": "⛔ <b>Вы заблокированы администратором.</b>",
         "muted": "⏳ <b>Вам выдано временное ограничение.</b>\nДо: <b>{until}</b>",
-        "pending": "⏳ <b>Ваша заявка на рассмотрении.</b>\nМы сообщим после подтверждения!",
         "feedback_txt": "📣 <b>Группа жалоб и предложений</b>\n\nПо всем вопросам и предложениям пишите в нашу группу:",
         "feedback_btn": "💬 Перейти в группу",
         "ask_from": "Откуда?",
@@ -177,7 +174,7 @@ T = {
         "reg_model": "Марка машины (например, Cobalt, Nexia 3):",
         "reg_num": "Госномер машины (например, 10 A 123 AA):",
         "reg_photo": "📸 Отправьте <b>фото машины (с видимым номером)</b>:",
-        "reg_done": "✅ <b>Заявка отправлена админу!</b> Сообщим после проверки.",
+        "reg_done": "🎉 <b>Поздравляем, вы зарегистрированы!</b>\n\n🎁 Вам дано <b>{days} дней бесплатно</b> (до {date}).\nЧтобы начать работу, нажмите <b>«🟢 Свободен»</b>!",
         "send_photo": "❗ Пожалуйста, отправьте фотографию.",
         "status_ok": "✅ <b>Статус обновлён!</b>\n{st} | {fr} → {to}\n📍 {lm} | 💺 {seats}",
         "busy_ok": "🔴 Ваш статус изменён на <b>Занят</b>.",
@@ -206,7 +203,6 @@ T = {
         "sub_expired": "⛔ <b>Your subscription has expired!</b>\n\nRenew to continue: <b>{price}</b> ({days} days)",
         "banned": "⛔ <b>You have been banned by the admin.</b>",
         "muted": "⏳ <b>You are temporarily restricted.</b>\nUntil: <b>{until}</b>",
-        "pending": "⏳ <b>Your application is under review.</b>\nWe will notify you once approved!",
         "feedback_txt": "📣 <b>Feedback & Support group</b>\n\nFeel free to share suggestions or report issues in our group:",
         "feedback_btn": "💬 Join group",
         "ask_from": "From where?",
@@ -222,7 +218,7 @@ T = {
         "reg_model": "Car model (e.g., Cobalt, Nexia 3):",
         "reg_num": "License plate number (e.g., 10 A 123 AA):",
         "reg_photo": "📸 Send a <b>photo of your car (plate visible)</b>:",
-        "reg_done": "✅ <b>Application sent to admin!</b> We will notify you after review.",
+        "reg_done": "🎉 <b>Welcome! You are registered!</b>\n\n🎁 You got a <b>{days}-day free trial</b> (until {date}).\nTap <b>«🟢 Free»</b> to start!",
         "send_photo": "❗ Please send a photo.",
         "status_ok": "✅ <b>Status updated!</b>\n{st} | {fr} → {to}\n📍 {lm} | 💺 {seats}",
         "busy_ok": "🔴 Your status is now <b>Busy</b>.",
@@ -292,8 +288,6 @@ def is_sub_active(driver) -> bool:
     mute_until = parse_dt(driver.get("mute_until"))
     if mute_until and mute_until > datetime.now():
         return False
-    if not driver.get("is_approved", True):
-        return False
     trial_end = parse_dt(driver.get("trial_end"))
     return bool(trial_end and trial_end > datetime.now())
 
@@ -355,11 +349,11 @@ async def init_db():
                 to_loc TEXT,
                 landmark TEXT,
                 seats INTEGER DEFAULT 4,
-                trial_end TIMESTAMP,
+                trial_end TEXT,
                 updated_at TIMESTAMP DEFAULT NOW(),
                 is_approved BOOLEAN DEFAULT TRUE,
                 is_banned BOOLEAN DEFAULT FALSE,
-                mute_until TIMESTAMP,
+                mute_until TEXT,
                 rating_sum INTEGER DEFAULT 0,
                 rating_count INTEGER DEFAULT 0,
                 reminded_3d BOOLEAN DEFAULT FALSE,
@@ -372,11 +366,11 @@ async def init_db():
             "ALTER TABLE drivers ADD COLUMN IF NOT EXISTS to_loc TEXT;",
             "ALTER TABLE drivers ADD COLUMN IF NOT EXISTS landmark TEXT;",
             "ALTER TABLE drivers ADD COLUMN IF NOT EXISTS seats INTEGER DEFAULT 4;",
-            "ALTER TABLE drivers ADD COLUMN IF NOT EXISTS trial_end TIMESTAMP;",
+            "ALTER TABLE drivers ADD COLUMN IF NOT EXISTS trial_end TEXT;",
             "ALTER TABLE drivers ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT NOW();",
             "ALTER TABLE drivers ADD COLUMN IF NOT EXISTS is_approved BOOLEAN DEFAULT TRUE;",
             "ALTER TABLE drivers ADD COLUMN IF NOT EXISTS is_banned BOOLEAN DEFAULT FALSE;",
-            "ALTER TABLE drivers ADD COLUMN IF NOT EXISTS mute_until TIMESTAMP;",
+            "ALTER TABLE drivers ADD COLUMN IF NOT EXISTS mute_until TEXT;",
             "ALTER TABLE drivers ADD COLUMN IF NOT EXISTS rating_sum INTEGER DEFAULT 0;",
             "ALTER TABLE drivers ADD COLUMN IF NOT EXISTS rating_count INTEGER DEFAULT 0;",
             "ALTER TABLE drivers ADD COLUMN IF NOT EXISTS reminded_3d BOOLEAN DEFAULT FALSE;",
@@ -427,7 +421,7 @@ def lang_kb():
 
 def main_menu_kb(lang: str, driver: dict | None = None, user_id: int = 0):
     t = T[lang]
-    is_drv = bool(driver and driver.get("is_approved", False))
+    is_drv = bool(driver)
     buttons = [
         [KeyboardButton(text=t["btn_miniapp"], web_app=WebAppInfo(url=MINI_APP_URL))],
         [KeyboardButton(text=t["btn_list"]), KeyboardButton(text=t["btn_order"])],
@@ -490,13 +484,12 @@ def admin_home_kb():
     return InlineKeyboardMarkup(inline_keyboard=[
         [
             InlineKeyboardButton(text="📊 Statistika", callback_data="adm:stats"),
-            InlineKeyboardButton(text="⏳ Arizalar", callback_data="adm:pending"),
+            InlineKeyboardButton(text="🚘 Haydovchilar", callback_data="adm:drivers"),
         ],
         [
-            InlineKeyboardButton(text="🚘 Haydovchilar", callback_data="adm:drivers"),
             InlineKeyboardButton(text="👥 Foydalanuvchilar", callback_data="adm:users"),
+            InlineKeyboardButton(text="📢 Eʼlon yuborish", callback_data="adm:broadcast"),
         ],
-        [InlineKeyboardButton(text="📢 Eʼlon yuborish", callback_data="adm:broadcast")],
     ])
 
 
@@ -553,9 +546,6 @@ async def show_home(message: Message, lang: str, user_id: int | None = None):
         if mute_until and mute_until > datetime.now():
             await message.answer(t["muted"].format(until=mute_until.strftime("%d.%m.%Y %H:%M")), parse_mode="HTML")
             return
-        if not driver.get("is_approved", True):
-            await message.answer(t["pending"], parse_mode="HTML")
-            return
         if not is_sub_active(driver):
             await message.answer(t["sub_expired"].format(price=SUB_PRICE, days=SUB_DAYS), parse_mode="HTML", reply_markup=sub_expired_kb(lang))
             return
@@ -590,7 +580,7 @@ async def show_drivers_list(message: Message):
     async with db_pool.acquire() as conn:
         rows = await conn.fetch("""
             SELECT * FROM drivers
-            WHERE is_approved = TRUE AND is_banned = FALSE
+            WHERE is_banned = FALSE
             ORDER BY CASE WHEN status = '🟢 Boʻshman' THEN 1 WHEN status = '🟡 Yoʻlga chiqyapman' THEN 2 ELSE 3 END, updated_at DESC
         """)
     active = [dict(r) for r in rows if is_sub_active(dict(r))]
@@ -608,7 +598,7 @@ async def show_drivers_list(message: Message):
     await message.answer("\n".join(lines), parse_mode="HTML")
 
 
-# ================= HAYDOVCHI ROʻYXATDAN OʻTISH =================
+# ================= HAYDOVCHI ROʻYXATDAN OʻTISH (DARHOL FAOL + ADMINGA XABAR) =================
 @dp.message(F.text.in_(ALL_BTNS["btn_reg"]))
 async def driver_reg_start(message: Message, state: FSMContext):
     lang = await get_lang(message.from_user.id)
@@ -660,92 +650,48 @@ async def driver_reg_finish(message: Message, state: FSMContext):
     data = await state.get_data()
     photo_id = message.photo[-1].file_id
     uid = message.from_user.id
+    trial_end_dt = datetime.now() + timedelta(days=TRIAL_DAYS)
+    trial_end_str = trial_end_dt.isoformat()
+    date_str = trial_end_dt.strftime("%d.%m.%Y")
+
     async with db_pool.acquire() as conn:
         await conn.execute("""
-            INSERT INTO drivers (user_id, full_name, phone, car_model, car_number, car_photo, status, is_approved, is_banned, updated_at)
-            VALUES ($1, $2, $3, $4, $5, $6, '🔴 Bandman', FALSE, FALSE, NOW())
+            INSERT INTO drivers (user_id, full_name, phone, car_model, car_number, car_photo, status, trial_end, is_approved, is_banned, updated_at)
+            VALUES ($1, $2, $3, $4, $5, $6, '🔴 Bandman', $7, TRUE, FALSE, NOW())
             ON CONFLICT (user_id) DO UPDATE SET
                 full_name=EXCLUDED.full_name, phone=EXCLUDED.phone, car_model=EXCLUDED.car_model,
-                car_number=EXCLUDED.car_number, car_photo=EXCLUDED.car_photo, is_approved=FALSE, updated_at=NOW();
-        """, uid, data["full_name"], data["phone"], data["car_model"], data["car_number"], photo_id)
+                car_number=EXCLUDED.car_number, car_photo=EXCLUDED.car_photo, trial_end=EXCLUDED.trial_end,
+                is_approved=TRUE, updated_at=NOW();
+        """, uid, data["full_name"], data["phone"], data["car_model"], data["car_number"], photo_id, trial_end_str)
     await state.clear()
+
+    # Adminga faqat xabar (bildirishnoma) boradi — tasdiqlash tugmalari yo'q
     if ADMIN_ID:
-        kb = InlineKeyboardMarkup(inline_keyboard=[[
-            InlineKeyboardButton(text=f"✅ Tasdiqlash ({TRIAL_DAYS} kun)", callback_data=f"drv_ok:{uid}"),
-            InlineKeyboardButton(text="❌ Rad etish", callback_data=f"drv_no:{uid}"),
-        ]])
-        cap = f"🆕 <b>Yangi haydovchi arizasi!</b>\n👤 {data['full_name']}\n🆔 <code>{uid}</code>\n📞 {data['phone']}\n🚘 {data['car_model']} ({data['car_number']})"
-        await bot.send_photo(ADMIN_ID, photo=photo_id, caption=cap, parse_mode="HTML", reply_markup=kb)
-    await message.answer(T[lang]["reg_done"], parse_mode="HTML", reply_markup=main_menu_kb(lang, None, uid))
+        cap = (
+            f"🆕 <b>Yangi haydovchi qoʻshildi!</b>\n\n"
+            f"👤 Ism: <b>{data['full_name']}</b>\n"
+            f"🆔 ID: <code>{uid}</code>\n"
+            f"📞 Telefon: <b>{data['phone']}</b>\n"
+            f"🚘 Mashina: <b>{data['car_model']}</b> ({data['car_number']})\n"
+            f"📅 Sinov muddati: <b>{date_str}</b> gacha ({TRIAL_DAYS} kun)"
+        )
+        try:
+            await bot.send_photo(ADMIN_ID, photo=photo_id, caption=cap, parse_mode="HTML")
+        except Exception:
+            pass
+
+    driver = await get_driver(uid)
+    await message.answer(
+        T[lang]["reg_done"].format(days=TRIAL_DAYS, date=date_str),
+        parse_mode="HTML",
+        reply_markup=main_menu_kb(lang, driver, uid),
+    )
 
 
 @dp.message(DriverReg.car_photo)
 async def driver_reg_photo_err(message: Message):
     lang = await get_lang(message.from_user.id)
     await message.answer(T[lang]["send_photo"], parse_mode="HTML")
-
-
-@dp.callback_query(F.data.startswith("drv_ok:"))
-async def approve_driver(callback: CallbackQuery):
-    if not is_admin(callback.from_user.id):
-        return await callback.answer("Faqat admin!", show_alert=True)
-    try:
-        uid = int(callback.data.split(":")[1])
-        trial_end = datetime.now() + timedelta(days=TRIAL_DAYS)
-        async with db_pool.acquire() as conn:
-            await conn.execute(
-                "UPDATE drivers SET is_approved=TRUE, is_banned=FALSE, trial_end=$1, reminded_3d=FALSE, reminded_1d=FALSE WHERE user_id=$2",
-                trial_end, uid,
-            )
-        ds = trial_end.strftime("%d.%m.%Y")
-        new_cap = (callback.message.caption or callback.message.text or "") + f"\n\n✅ TASDIQLANDI ({ds} gacha)"
-        try:
-            if callback.message.photo:
-                await callback.message.edit_caption(caption=new_cap, parse_mode="HTML")
-            else:
-                await callback.message.edit_text(text=new_cap, parse_mode="HTML")
-        except Exception:
-            await callback.message.answer(f"✅ Haydovchi (<code>{uid}</code>) tasdiqlandi! ({ds} gacha)", parse_mode="HTML")
-
-        d_lang = await get_lang(uid)
-        drv = await get_driver(uid)
-        try:
-            await bot.send_message(
-                uid,
-                f"🎉 <b>Arizangiz tasdiqlandi!</b> ({TRIAL_DAYS} kun / {ds} gacha)",
-                parse_mode="HTML",
-                reply_markup=main_menu_kb(d_lang, drv, uid),
-            )
-        except Exception:
-            pass
-        await callback.answer("Tasdiqlandi!", show_alert=True)
-    except Exception as e:
-        await callback.answer(f"Xato: {e}"[:190], show_alert=True)
-
-
-@dp.callback_query(F.data.startswith("drv_no:"))
-async def reject_driver(callback: CallbackQuery):
-    if not is_admin(callback.from_user.id):
-        return await callback.answer("Faqat admin!", show_alert=True)
-    try:
-        uid = int(callback.data.split(":")[1])
-        async with db_pool.acquire() as conn:
-            await conn.execute("DELETE FROM drivers WHERE user_id=$1", uid)
-        new_cap = (callback.message.caption or callback.message.text or "") + "\n\n❌ RAD ETILDI"
-        try:
-            if callback.message.photo:
-                await callback.message.edit_caption(caption=new_cap, parse_mode="HTML")
-            else:
-                await callback.message.edit_text(text=new_cap, parse_mode="HTML")
-        except Exception:
-            await callback.message.answer(f"❌ Ariza (<code>{uid}</code>) rad etildi.", parse_mode="HTML")
-        try:
-            await bot.send_message(uid, "❌ Arizangiz rad etildi / Заявка отклонена / Application rejected.")
-        except Exception:
-            pass
-        await callback.answer("Rad etildi!", show_alert=True)
-    except Exception as e:
-        await callback.answer(f"Xato: {e}"[:190], show_alert=True)
 
 
 # ================= PROFIL VA HOLATLAR =================
@@ -890,7 +836,7 @@ async def order_finish(message: Message, state: FSMContext):
             INSERT INTO orders (passenger_id, from_loc, to_loc, phone, lat, lon)
             VALUES ($1, $2, $3, $4, $5, $6) RETURNING id
         """, message.from_user.id, data["from_loc"], data["to_loc"], data["phone"], lat, lon)
-        active_drivers = await conn.fetch("SELECT * FROM drivers WHERE is_approved=TRUE AND is_banned=FALSE AND status IN ('🟢 Boʻshman', '🟡 Yoʻlga chiqyapman')")
+        active_drivers = await conn.fetch("SELECT * FROM drivers WHERE is_banned=FALSE AND status IN ('🟢 Boʻshman', '🟡 Yoʻlga chiqyapman')")
 
     gps_line = f"\n🗺 <a href='https://maps.google.com/?q={lat},{lon}'>Google Maps</a>" if lat and lon else ""
     text = f"🚨 <b>Buyurtma #{order_id}</b>\n📍 <b>{data['from_loc']} → {data['to_loc']}</b>\n📞 <b>{data['phone']}</b>{gps_line}"
@@ -991,7 +937,7 @@ async def approve_payment(callback: CallbackQuery):
             now = datetime.now()
             old = parse_dt(row["trial_end"]) if row else None
             new_end = (old + timedelta(days=SUB_DAYS)) if (old and old > now) else (now + timedelta(days=SUB_DAYS))
-            await conn.execute("UPDATE drivers SET trial_end=$1, reminded_3d=FALSE, reminded_1d=FALSE WHERE user_id=$2", new_end, uid)
+            await conn.execute("UPDATE drivers SET trial_end=$1, reminded_3d=FALSE, reminded_1d=FALSE WHERE user_id=$2", new_end.isoformat(), uid)
         ds = new_end.strftime("%d.%m.%Y")
         new_cap = (callback.message.caption or callback.message.text or "") + f"\n\n✅ +{SUB_DAYS} kun ({ds})"
         try:
@@ -1050,29 +996,10 @@ async def adm_stats(callback: CallbackQuery):
         return
     async with db_pool.acquire() as conn:
         u = await conn.fetchval("SELECT COUNT(*) FROM users")
-        d = await conn.fetchval("SELECT COUNT(*) FROM drivers WHERE is_approved=TRUE")
-        p = await conn.fetchval("SELECT COUNT(*) FROM drivers WHERE is_approved=FALSE")
+        d = await conn.fetchval("SELECT COUNT(*) FROM drivers")
         f = await conn.fetchval("SELECT COUNT(*) FROM drivers WHERE status IN ('🟢 Boʻshman', '🟡 Yoʻlga chiqyapman')")
         b = await conn.fetchval("SELECT COUNT(*) FROM drivers WHERE is_banned=TRUE")
-    await callback.message.answer(f"📊 <b>Statistika</b>\n👥 Foydalanuvchilar: <b>{u}</b>\n🚘 Haydovchilar: <b>{d}</b>\n⏳ Kutilayotgan: <b>{p}</b>\n🟢 Boʻsh/yoʻlda: <b>{f}</b>\n⛔ Bloklangan: <b>{b}</b>", parse_mode="HTML", reply_markup=admin_home_kb())
-    await callback.answer()
-
-
-@dp.callback_query(F.data == "adm:pending")
-async def adm_pending(callback: CallbackQuery):
-    if not is_admin(callback.from_user.id):
-        return
-    async with db_pool.acquire() as conn:
-        rows = await conn.fetch("SELECT * FROM drivers WHERE is_approved=FALSE LIMIT 10")
-    if not rows:
-        await callback.answer("Yangi arizalar yoʻq!", show_alert=True)
-        return
-    for r in rows:
-        kb = InlineKeyboardMarkup(inline_keyboard=[[
-            InlineKeyboardButton(text=f"✅ Tasdiqlash ({TRIAL_DAYS}k)", callback_data=f"drv_ok:{r['user_id']}"),
-            InlineKeyboardButton(text="❌ Rad etish", callback_data=f"drv_no:{r['user_id']}"),
-        ]])
-        await callback.message.answer(f"⏳ <b>{r['full_name']}</b>\n🚘 {r['car_model']} ({r['car_number']})\n📞 {r['phone']}", parse_mode="HTML", reply_markup=kb)
+    await callback.message.answer(f"📊 <b>Statistika</b>\n👥 Foydalanuvchilar: <b>{u}</b>\n🚘 Haydovchilar: <b>{d}</b>\n🟢 Boʻsh/yoʻlda: <b>{f}</b>\n⛔ Bloklangan: <b>{b}</b>", parse_mode="HTML", reply_markup=admin_home_kb())
     await callback.answer()
 
 
@@ -1081,7 +1008,7 @@ async def adm_drivers(callback: CallbackQuery):
     if not is_admin(callback.from_user.id):
         return
     async with db_pool.acquire() as conn:
-        rows = await conn.fetch("SELECT user_id, full_name, is_banned FROM drivers WHERE is_approved=TRUE ORDER BY updated_at DESC LIMIT 20")
+        rows = await conn.fetch("SELECT user_id, full_name, is_banned FROM drivers ORDER BY updated_at DESC LIMIT 20")
     if not rows:
         return await callback.answer("Haydovchilar yoʻq!", show_alert=True)
     kb = [[InlineKeyboardButton(text=f"{'⛔' if r['is_banned'] else '🚘'} {r['full_name']}", callback_data=f"admdrv:{r['user_id']}")] for r in rows]
@@ -1120,7 +1047,7 @@ async def adm_toggle_ban(callback: CallbackQuery):
     async with db_pool.acquire() as conn:
         cur = await conn.fetchval("SELECT is_banned FROM drivers WHERE user_id=$1", uid)
         await conn.execute("UPDATE drivers SET is_banned=$1, status='🔴 Bandman' WHERE user_id=$2", not cur, uid)
-    await callback.answer("Holat oʻzgardi!" if cur else "Bloklandi!", show_alert=True)
+    await callback.answer("Bandan chiqarildi!" if cur else "Bloklandi!", show_alert=True)
 
 
 @dp.callback_query(F.data.startswith("admadd30:"))
@@ -1132,7 +1059,7 @@ async def adm_add30(callback: CallbackQuery):
         old = parse_dt(await conn.fetchval("SELECT trial_end FROM drivers WHERE user_id=$1", uid))
         now = datetime.now()
         new_end = (old + timedelta(days=30)) if (old and old > now) else (now + timedelta(days=30))
-        await conn.execute("UPDATE drivers SET trial_end=$1, reminded_3d=FALSE, reminded_1d=FALSE WHERE user_id=$2", new_end, uid)
+        await conn.execute("UPDATE drivers SET trial_end=$1, reminded_3d=FALSE, reminded_1d=FALSE WHERE user_id=$2", new_end.isoformat(), uid)
     await callback.answer(f"+30 kun ({new_end.strftime('%d.%m.%Y')})", show_alert=True)
 
 
@@ -1143,7 +1070,7 @@ async def adm_mute(callback: CallbackQuery):
     _, uid_s, days_s = callback.data.split(":")
     until = datetime.now() + timedelta(days=int(days_s))
     async with db_pool.acquire() as conn:
-        await conn.execute("UPDATE drivers SET mute_until=$1, status='🔴 Bandman' WHERE user_id=$2", until, int(uid_s))
+        await conn.execute("UPDATE drivers SET mute_until=$1, status='🔴 Bandman' WHERE user_id=$2", until.isoformat(), int(uid_s))
     await callback.answer(f"{days_s} kun cheklov qoʻyildi!", show_alert=True)
 
 
@@ -1204,7 +1131,7 @@ async def background_tasks():
         try:
             now = datetime.now()
             async with db_pool.acquire() as conn:
-                rows = await conn.fetch("SELECT * FROM drivers WHERE is_approved=TRUE AND is_banned=FALSE")
+                rows = await conn.fetch("SELECT * FROM drivers WHERE is_banned=FALSE")
                 for r in rows:
                     d = dict(r)
                     uid = d["user_id"]
@@ -1236,7 +1163,7 @@ async def background_tasks():
 async def api_drivers(request):
     try:
         async with db_pool.acquire() as conn:
-            rows = await conn.fetch("SELECT * FROM drivers WHERE is_approved=TRUE AND is_banned=FALSE AND status IN ('🟢 Boʻshman', '🟡 Yoʻlga chiqyapman') ORDER BY updated_at DESC")
+            rows = await conn.fetch("SELECT * FROM drivers WHERE is_banned=FALSE AND status IN ('🟢 Boʻshman', '🟡 Yoʻlga chiqyapman') ORDER BY updated_at DESC")
         drivers = []
         for r in rows:
             d = dict(r)
