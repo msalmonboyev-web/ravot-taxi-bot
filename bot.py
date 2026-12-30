@@ -50,7 +50,6 @@ LOCATIONS = [
 # ================= 4 TA TIL (UZ / UZ-KIRILL / RU / EN) =================
 T = {
     "uz": {
-        "lang_prompt": "🌐 Tilni tanlang / Выберите язык / Choose language:",
         "welcome": "🚕 <b>Ravot Taxi</b> botiga xush kelibsiz!\n\nBoʻsh mashinalarni koʻrish uchun <b>Mini App</b> yoki <b>Haydovchilar roʻyxati</b> tugmasini bosing.",
         "btn_miniapp": "🚕 Taksi topish (Mini App)",
         "btn_list": "📋 Haydovchilar roʻyxati",
@@ -96,7 +95,6 @@ T = {
         "pay_sent": "✅ <b>Chekingiz adminga yuborildi!</b> Tasdiqlangach obunangiz uzaytiriladi.",
     },
     "uz_cyrl": {
-        "lang_prompt": "🌐 Тилни танланг / Choose language:",
         "welcome": "🚕 <b>Ravot Taxi</b> ботига хуш келибсиз!\n\nБўш машиналарни кўриш учун <b>Mini App</b> ёки <b>Ҳайдовчилар рўйхати</b> тугмасини босинг.",
         "btn_miniapp": "🚕 Такси топиш (Mini App)",
         "btn_list": "📋 Ҳайдовчилар рўйхати",
@@ -142,7 +140,6 @@ T = {
         "pay_sent": "✅ <b>Чекингиз админга юборилди!</b> Тасдиқлангач обунангиз узайтирилади.",
     },
     "ru": {
-        "lang_prompt": "🌐 Выберите язык:",
         "welcome": "🚕 Добро пожаловать в <b>Ravot Taxi</b>!\n\nЧтобы найти свободную машину, нажмите <b>Mini App</b> или <b>Список водителей</b>.",
         "btn_miniapp": "🚕 Найти такси (Mini App)",
         "btn_list": "📋 Список водителей",
@@ -188,7 +185,6 @@ T = {
         "pay_sent": "✅ <b>Чек отправлен админу!</b> Подписка продлится после подтверждения.",
     },
     "en": {
-        "lang_prompt": "🌐 Choose language:",
         "welcome": "🚕 Welcome to <b>Ravot Taxi</b>!\n\nTap <b>Mini App</b> or <b>Drivers list</b> to find an available car.",
         "btn_miniapp": "🚕 Find Taxi (Mini App)",
         "btn_list": "📋 Drivers list",
@@ -537,7 +533,10 @@ async def on_lang_selected(callback: CallbackQuery):
     if lang not in T:
         lang = "uz"
     await set_lang(callback.from_user, lang)
-    await callback.message.delete()
+    try:
+        await callback.message.delete()
+    except Exception:
+        pass
     await show_home(callback.message, lang, user_id=callback.from_user.id)
     await callback.answer()
 
@@ -690,34 +689,63 @@ async def driver_reg_photo_err(message: Message):
 async def approve_driver(callback: CallbackQuery):
     if not is_admin(callback.from_user.id):
         return await callback.answer("Faqat admin!", show_alert=True)
-    uid = int(callback.data.split(":")[1])
-    trial_end = datetime.now() + timedelta(days=TRIAL_DAYS)
-    async with db_pool.acquire() as conn:
-        await conn.execute("UPDATE drivers SET is_approved=TRUE, is_banned=FALSE, trial_end=$1, reminded_3d=FALSE, reminded_1d=FALSE WHERE user_id=$2", trial_end, uid)
-    ds = trial_end.strftime("%d.%m.%Y")
-    await callback.message.edit_caption(caption=(callback.message.caption or "") + f"\n\n✅ TASDIQLANDI ({ds})", parse_mode="HTML")
-    d_lang = await get_lang(uid)
-    drv = await get_driver(uid)
     try:
-        await bot.send_message(uid, f"🎉 ✅ ({TRIAL_DAYS} kun / {ds})", reply_markup=main_menu_kb(d_lang, drv, uid))
-    except Exception:
-        pass
-    await callback.answer("Tasdiqlandi!")
+        uid = int(callback.data.split(":")[1])
+        trial_end = datetime.now() + timedelta(days=TRIAL_DAYS)
+        async with db_pool.acquire() as conn:
+            await conn.execute(
+                "UPDATE drivers SET is_approved=TRUE, is_banned=FALSE, trial_end=$1, reminded_3d=FALSE, reminded_1d=FALSE WHERE user_id=$2",
+                trial_end, uid,
+            )
+        ds = trial_end.strftime("%d.%m.%Y")
+        new_cap = (callback.message.caption or callback.message.text or "") + f"\n\n✅ TASDIQLANDI ({ds} gacha)"
+        try:
+            if callback.message.photo:
+                await callback.message.edit_caption(caption=new_cap, parse_mode="HTML")
+            else:
+                await callback.message.edit_text(text=new_cap, parse_mode="HTML")
+        except Exception:
+            await callback.message.answer(f"✅ Haydovchi (<code>{uid}</code>) tasdiqlandi! ({ds} gacha)", parse_mode="HTML")
+
+        d_lang = await get_lang(uid)
+        drv = await get_driver(uid)
+        try:
+            await bot.send_message(
+                uid,
+                f"🎉 <b>Arizangiz tasdiqlandi!</b> ({TRIAL_DAYS} kun / {ds} gacha)",
+                parse_mode="HTML",
+                reply_markup=main_menu_kb(d_lang, drv, uid),
+            )
+        except Exception:
+            pass
+        await callback.answer("Tasdiqlandi!", show_alert=True)
+    except Exception as e:
+        await callback.answer(f"Xato: {e}"[:190], show_alert=True)
 
 
 @dp.callback_query(F.data.startswith("drv_no:"))
 async def reject_driver(callback: CallbackQuery):
     if not is_admin(callback.from_user.id):
         return await callback.answer("Faqat admin!", show_alert=True)
-    uid = int(callback.data.split(":")[1])
-    async with db_pool.acquire() as conn:
-        await conn.execute("DELETE FROM drivers WHERE user_id=$1", uid)
-    await callback.message.edit_caption(caption=(callback.message.caption or "") + "\n\n❌ RAD ETILDI", parse_mode="HTML")
     try:
-        await bot.send_message(uid, "❌ Arizangiz rad etildi / Заявка отклонена / Application rejected.")
-    except Exception:
-        pass
-    await callback.answer("Rad etildi!")
+        uid = int(callback.data.split(":")[1])
+        async with db_pool.acquire() as conn:
+            await conn.execute("DELETE FROM drivers WHERE user_id=$1", uid)
+        new_cap = (callback.message.caption or callback.message.text or "") + "\n\n❌ RAD ETILDI"
+        try:
+            if callback.message.photo:
+                await callback.message.edit_caption(caption=new_cap, parse_mode="HTML")
+            else:
+                await callback.message.edit_text(text=new_cap, parse_mode="HTML")
+        except Exception:
+            await callback.message.answer(f"❌ Ariza (<code>{uid}</code>) rad etildi.", parse_mode="HTML")
+        try:
+            await bot.send_message(uid, "❌ Arizangiz rad etildi / Заявка отклонена / Application rejected.")
+        except Exception:
+            pass
+        await callback.answer("Rad etildi!", show_alert=True)
+    except Exception as e:
+        await callback.answer(f"Xato: {e}"[:190], show_alert=True)
 
 
 # ================= PROFIL VA HOLATLAR =================
@@ -896,7 +924,10 @@ async def take_order(callback: CallbackQuery):
         return
 
     driver = await get_driver(driver_id)
-    await callback.message.edit_text((callback.message.text or "") + "\n\n✅ <b>Siz qabul qildingiz!</b>", parse_mode="HTML")
+    try:
+        await callback.message.edit_text((callback.message.text or "") + "\n\n✅ <b>Siz qabul qildingiz!</b>", parse_mode="HTML")
+    except Exception:
+        pass
     await callback.answer("Buyurtma sizniki!")
 
     if driver:
@@ -953,35 +984,55 @@ async def receive_receipt(message: Message, state: FSMContext):
 async def approve_payment(callback: CallbackQuery):
     if not is_admin(callback.from_user.id):
         return await callback.answer("Faqat admin!", show_alert=True)
-    uid = int(callback.data.split(":")[1])
-    async with db_pool.acquire() as conn:
-        row = await conn.fetchrow("SELECT trial_end FROM drivers WHERE user_id=$1", uid)
-        now = datetime.now()
-        old = parse_dt(row["trial_end"]) if row else None
-        new_end = (old + timedelta(days=SUB_DAYS)) if (old and old > now) else (now + timedelta(days=SUB_DAYS))
-        await conn.execute("UPDATE drivers SET trial_end=$1, reminded_3d=FALSE, reminded_1d=FALSE WHERE user_id=$2", new_end, uid)
-    ds = new_end.strftime("%d.%m.%Y")
-    await callback.message.edit_caption(caption=(callback.message.caption or "") + f"\n\n✅ +{SUB_DAYS} kun ({ds})", parse_mode="HTML")
-    d_lang = await get_lang(uid)
-    drv = await get_driver(uid)
     try:
-        await bot.send_message(uid, f"🎉 Obunangiz {ds} gacha uzaytirildi!", reply_markup=main_menu_kb(d_lang, drv, uid))
-    except Exception:
-        pass
-    await callback.answer("Tasdiqlandi!")
+        uid = int(callback.data.split(":")[1])
+        async with db_pool.acquire() as conn:
+            row = await conn.fetchrow("SELECT trial_end FROM drivers WHERE user_id=$1", uid)
+            now = datetime.now()
+            old = parse_dt(row["trial_end"]) if row else None
+            new_end = (old + timedelta(days=SUB_DAYS)) if (old and old > now) else (now + timedelta(days=SUB_DAYS))
+            await conn.execute("UPDATE drivers SET trial_end=$1, reminded_3d=FALSE, reminded_1d=FALSE WHERE user_id=$2", new_end, uid)
+        ds = new_end.strftime("%d.%m.%Y")
+        new_cap = (callback.message.caption or callback.message.text or "") + f"\n\n✅ +{SUB_DAYS} kun ({ds})"
+        try:
+            if callback.message.photo:
+                await callback.message.edit_caption(caption=new_cap, parse_mode="HTML")
+            else:
+                await callback.message.edit_text(text=new_cap, parse_mode="HTML")
+        except Exception:
+            await callback.message.answer(f"✅ Toʻlov tasdiqlandi! (<code>{uid}</code> → {ds})", parse_mode="HTML")
+        d_lang = await get_lang(uid)
+        drv = await get_driver(uid)
+        try:
+            await bot.send_message(uid, f"🎉 Obunangiz {ds} gacha uzaytirildi!", reply_markup=main_menu_kb(d_lang, drv, uid))
+        except Exception:
+            pass
+        await callback.answer("Tasdiqlandi!", show_alert=True)
+    except Exception as e:
+        await callback.answer(f"Xato: {e}"[:190], show_alert=True)
 
 
 @dp.callback_query(F.data.startswith("pay_no:"))
 async def reject_payment(callback: CallbackQuery):
     if not is_admin(callback.from_user.id):
         return await callback.answer("Faqat admin!", show_alert=True)
-    uid = int(callback.data.split(":")[1])
-    await callback.message.edit_caption(caption=(callback.message.caption or "") + "\n\n❌ RAD ETILDI", parse_mode="HTML")
     try:
-        await bot.send_message(uid, "❌ Toʻlov cheki rad etildi.")
-    except Exception:
-        pass
-    await callback.answer("Rad etildi!")
+        uid = int(callback.data.split(":")[1])
+        new_cap = (callback.message.caption or callback.message.text or "") + "\n\n❌ RAD ETILDI"
+        try:
+            if callback.message.photo:
+                await callback.message.edit_caption(caption=new_cap, parse_mode="HTML")
+            else:
+                await callback.message.edit_text(text=new_cap, parse_mode="HTML")
+        except Exception:
+            await callback.message.answer(f"❌ Toʻlov rad etildi (<code>{uid}</code>).", parse_mode="HTML")
+        try:
+            await bot.send_message(uid, "❌ Toʻlov cheki rad etildi.")
+        except Exception:
+            pass
+        await callback.answer("Rad etildi!", show_alert=True)
+    except Exception as e:
+        await callback.answer(f"Xato: {e}"[:190], show_alert=True)
 
 
 # ================= 100% TUGMALI ADMIN PANEL =================
