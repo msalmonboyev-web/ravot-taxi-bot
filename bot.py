@@ -37,7 +37,7 @@ bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
 db_pool: asyncpg.Pool | None = None
 
-LOCATIONS = [
+DEFAULT_LOCATIONS = [
     "Mustaqil Oʻzbekiston",
     "Muratali",
     "Boʻka",
@@ -267,6 +267,14 @@ class AdminBroadcast(StatesGroup):
     waiting_for_text = State()
 
 
+class AdminAddRoute(StatesGroup):
+    waiting_for_name = State()
+
+
+class AdminMsgDriver(StatesGroup):
+    waiting_for_text = State()
+
+
 # ================= YORDAMCHI FUNKSIYALAR =================
 def parse_dt(value) -> datetime | None:
     if not value:
@@ -297,6 +305,12 @@ async def set_paid_mode(enabled: bool):
             INSERT INTO settings (key, value) VALUES ('paid_mode', $1)
             ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
         """, "1" if enabled else "0")
+
+
+async def get_locations() -> list[str]:
+    async with db_pool.acquire() as conn:
+        rows = await conn.fetch("SELECT name FROM routes ORDER BY id ASC")
+    return [r["name"] for r in rows] if rows else DEFAULT_LOCATIONS
 
 
 def is_sub_active(driver, paid_mode: bool = False) -> bool:
@@ -369,6 +383,15 @@ async def init_db():
             INSERT INTO settings (key, value) VALUES ('paid_mode', '0')
             ON CONFLICT (key) DO NOTHING;
         """)
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS routes (
+                id SERIAL PRIMARY KEY,
+                name TEXT UNIQUE NOT NULL
+            );
+        """)
+        for loc in DEFAULT_LOCATIONS:
+            await conn.execute("INSERT INTO routes (name) VALUES ($1) ON CONFLICT (name) DO NOTHING", loc)
+
         await conn.execute("""
             CREATE TABLE IF NOT EXISTS drivers (
                 user_id BIGINT PRIMARY KEY,
@@ -489,8 +512,9 @@ def sub_expired_kb(lang: str):
     )
 
 
-def loc_kb(lang: str):
-    rows = [[KeyboardButton(text=loc) for loc in LOCATIONS[i:i + 2]] for i in range(0, len(LOCATIONS), 2)]
+async def loc_kb(lang: str):
+    locations = await get_locations()
+    rows = [[KeyboardButton(text=loc) for loc in locations[i:i + 2]] for i in range(0, len(locations), 2)]
     rows.append([KeyboardButton(text=T[lang]["btn_back"])])
     return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True)
 
@@ -526,7 +550,11 @@ def admin_home_kb(paid_mode: bool):
     return InlineKeyboardMarkup(inline_keyboard=[
         [
             InlineKeyboardButton(text="📊 Statistika", callback_data="adm:stats"),
+            InlineKeyboardButton(text="📍 Yoʻnalishlar", callback_data="adm:routes"),
+        ],
+        [
             InlineKeyboardButton(text="🚘 Haydovchilar", callback_data="adm:drivers"),
+            InlineKeyboardButton(text="📦 Buyurtmalar", callback_data="adm:orders"),
         ],
         [
             InlineKeyboardButton(text="👥 Foydalanuvchilar", callback_data="adm:users"),
@@ -794,24 +822,26 @@ async def status_start(message: Message, state: FSMContext):
     st_val = "🟢 Boʻshman" if message.text in ALL_BTNS["btn_free"] else "🟡 Yoʻlga chiqyapman"
     await state.update_data(new_status=st_val)
     await state.set_state(DriverStatus.from_loc)
-    await message.answer(T[lang]["ask_from"], reply_markup=loc_kb(lang))
+    await message.answer(T[lang]["ask_from"], reply_markup=await loc_kb(lang))
 
 
 @dp.message(DriverStatus.from_loc)
 async def status_from(message: Message, state: FSMContext):
     lang = await get_lang(message.from_user.id)
-    if message.text not in LOCATIONS:
-        return await message.answer(T[lang]["choose_list"], reply_markup=loc_kb(lang))
+    locations = await get_locations()
+    if message.text not in locations:
+        return await message.answer(T[lang]["choose_list"], reply_markup=await loc_kb(lang))
     await state.update_data(from_loc=message.text)
     await state.set_state(DriverStatus.to_loc)
-    await message.answer(T[lang]["ask_to"], reply_markup=loc_kb(lang))
+    await message.answer(T[lang]["ask_to"], reply_markup=await loc_kb(lang))
 
 
 @dp.message(DriverStatus.to_loc)
 async def status_to(message: Message, state: FSMContext):
     lang = await get_lang(message.from_user.id)
-    if message.text not in LOCATIONS:
-        return await message.answer(T[lang]["choose_list"], reply_markup=loc_kb(lang))
+    locations = await get_locations()
+    if message.text not in locations:
+        return await message.answer(T[lang]["choose_list"], reply_markup=await loc_kb(lang))
     await state.update_data(to_loc=message.text)
     await state.set_state(DriverStatus.landmark)
     await message.answer(T[lang]["ask_landmark"], reply_markup=back_kb(lang))
@@ -863,24 +893,26 @@ async def status_busy(message: Message, state: FSMContext):
 async def order_start(message: Message, state: FSMContext):
     lang = await get_lang(message.from_user.id)
     await state.set_state(OrderState.from_loc)
-    await message.answer(T[lang]["ask_from"], reply_markup=loc_kb(lang))
+    await message.answer(T[lang]["ask_from"], reply_markup=await loc_kb(lang))
 
 
 @dp.message(OrderState.from_loc)
 async def order_from(message: Message, state: FSMContext):
     lang = await get_lang(message.from_user.id)
-    if message.text not in LOCATIONS:
-        return await message.answer(T[lang]["choose_list"], reply_markup=loc_kb(lang))
+    locations = await get_locations()
+    if message.text not in locations:
+        return await message.answer(T[lang]["choose_list"], reply_markup=await loc_kb(lang))
     await state.update_data(from_loc=message.text)
     await state.set_state(OrderState.to_loc)
-    await message.answer(T[lang]["ask_to"], reply_markup=loc_kb(lang))
+    await message.answer(T[lang]["ask_to"], reply_markup=await loc_kb(lang))
 
 
 @dp.message(OrderState.to_loc)
 async def order_to(message: Message, state: FSMContext):
     lang = await get_lang(message.from_user.id)
-    if message.text not in LOCATIONS:
-        return await message.answer(T[lang]["choose_list"], reply_markup=loc_kb(lang))
+    locations = await get_locations()
+    if message.text not in locations:
+        return await message.answer(T[lang]["choose_list"], reply_markup=await loc_kb(lang))
     await state.update_data(to_loc=message.text)
     await state.set_state(OrderState.phone)
     await message.answer(T[lang]["ask_phone"], reply_markup=phone_kb(lang))
@@ -1060,7 +1092,7 @@ async def reject_payment(callback: CallbackQuery):
         await callback.answer(f"Xato: {e}"[:190], show_alert=True)
 
 
-# ================= 100% TUGMALI ADMIN PANEL =================
+# ================= KENGAYTIRILGAN ADMIN PANEL =================
 @dp.message(F.text.in_(ALL_BTNS["btn_admin"]))
 @dp.message(Command("admin"))
 async def admin_panel(message: Message):
@@ -1076,16 +1108,24 @@ async def admin_panel(message: Message):
 
 
 @dp.callback_query(F.data == "adm:home")
-async def adm_home_cb(callback: CallbackQuery):
+async def adm_home_cb(callback: CallbackQuery, state: FSMContext):
     if not is_admin(callback.from_user.id):
         return
+    await state.clear()
     paid_mode = await is_paid_mode()
     st = "Pullik (faol)" if paid_mode else "Bepul (toʻlovlar yashirilgan)"
-    await callback.message.edit_text(
-        f"👑 <b>Ravot Taxi — Admin panel</b>\nHozirgi rejim: <b>{st}</b>\nKerakli boʻlimni tanlang:",
-        parse_mode="HTML",
-        reply_markup=admin_home_kb(paid_mode),
-    )
+    try:
+        await callback.message.edit_text(
+            f"👑 <b>Ravot Taxi — Admin panel</b>\nHozirgi rejim: <b>{st}</b>\nKerakli boʻlimni tanlang:",
+            parse_mode="HTML",
+            reply_markup=admin_home_kb(paid_mode),
+        )
+    except Exception:
+        await callback.message.answer(
+            f"👑 <b>Ravot Taxi — Admin panel</b>\nHozirgi rejim: <b>{st}</b>\nKerakli boʻlimni tanlang:",
+            parse_mode="HTML",
+            reply_markup=admin_home_kb(paid_mode),
+        )
     await callback.answer()
 
 
@@ -1093,8 +1133,7 @@ async def adm_home_cb(callback: CallbackQuery):
 async def adm_toggle_paid(callback: CallbackQuery):
     if not is_admin(callback.from_user.id):
         return
-    cur = await is_paid_mode()
-    new_val = not cur
+    new_val = not (await is_paid_mode())
     await set_paid_mode(new_val)
     st = "Pullik (faol)" if new_val else "Bepul (toʻlovlar yashirilgan)"
     await callback.message.edit_text(
@@ -1105,32 +1144,125 @@ async def adm_toggle_paid(callback: CallbackQuery):
     await callback.answer("Pullik tarif yoqildi!" if new_val else "Bepul rejim yoqildi!", show_alert=True)
 
 
+# --- 1. Kengaytirilgan statistika ---
 @dp.callback_query(F.data == "adm:stats")
 async def adm_stats(callback: CallbackQuery):
     if not is_admin(callback.from_user.id):
         return
     async with db_pool.acquire() as conn:
-        u = await conn.fetchval("SELECT COUNT(*) FROM users")
-        d = await conn.fetchval("SELECT COUNT(*) FROM drivers")
-        f = await conn.fetchval("SELECT COUNT(*) FROM drivers WHERE status IN ('🟢 Boʻshman', '🟡 Yoʻlga chiqyapman')")
-        b = await conn.fetchval("SELECT COUNT(*) FROM drivers WHERE is_banned=TRUE")
-    await callback.message.edit_text(
-        f"📊 <b>Statistika</b>\n👥 Foydalanuvchilar: <b>{u}</b>\n🚘 Haydovchilar: <b>{d}</b>\n🟢 Boʻsh/yoʻlda: <b>{f}</b>\n⛔ Bloklangan: <b>{b}</b>",
-        parse_mode="HTML",
-        reply_markup=back_to_admin_kb(),
+        u_all = await conn.fetchval("SELECT COUNT(*) FROM users")
+        u_today = await conn.fetchval("SELECT COUNT(*) FROM users WHERE joined_at >= CURRENT_DATE")
+        d_all = await conn.fetchval("SELECT COUNT(*) FROM drivers")
+        d_free = await conn.fetchval("SELECT COUNT(*) FROM drivers WHERE status IN ('🟢 Boʻshman', '🟡 Yoʻlga chiqyapman') AND is_banned=FALSE")
+        d_ban = await conn.fetchval("SELECT COUNT(*) FROM drivers WHERE is_banned=TRUE")
+        o_all = await conn.fetchval("SELECT COUNT(*) FROM orders")
+        o_ok = await conn.fetchval("SELECT COUNT(*) FROM orders WHERE accepted_by IS NOT NULL")
+        o_today = await conn.fetchval("SELECT COUNT(*) FROM orders WHERE created_at >= CURRENT_DATE")
+        lang_rows = await conn.fetch("SELECT COALESCE(lang, 'uz') AS l, COUNT(*) AS c FROM users GROUP BY l")
+    langs = {r["l"]: r["c"] for r in lang_rows}
+    text = (
+        f"📊 <b>Kengaytirilgan statistika</b>\n\n"
+        f"👥 Foydalanuvchilar: <b>{u_all}</b> (bugun: +{u_today})\n"
+        f"🚘 Haydovchilar: <b>{d_all}</b> (boʻsh/yoʻlda: {d_free} | blok: {d_ban})\n"
+        f"📦 Buyurtmalar: <b>{o_all}</b> (bugun: {o_today} | olingan: {o_ok})\n\n"
+        f"🌐 <b>Tillar boʻyicha:</b>\n"
+        f"🇺🇿 Oʻzbek: {langs.get('uz', 0)} | ЎЗ: {langs.get('uz_cyrl', 0)}\n"
+        f"🇷🇺 Рус: {langs.get('ru', 0)} | 🇬🇧 EN: {langs.get('en', 0)}"
     )
+    await callback.message.edit_text(text, parse_mode="HTML", reply_markup=back_to_admin_kb())
     await callback.answer()
 
 
+# --- 2. Yoʻnalishlar (koʻrish, qoʻshish, oʻchirish) ---
+@dp.callback_query(F.data == "adm:routes")
+async def adm_routes(callback: CallbackQuery):
+    if not is_admin(callback.from_user.id):
+        return
+    async with db_pool.acquire() as conn:
+        routes = await conn.fetch("SELECT id, name FROM routes ORDER BY id ASC")
+        drv_rows = await conn.fetch("SELECT from_loc, to_loc FROM drivers WHERE is_banned=FALSE AND status IN ('🟢 Boʻshman', '🟡 Yoʻlga chiqyapman')")
+    counts = {}
+    for d in drv_rows:
+        if d["from_loc"]:
+            counts[d["from_loc"]] = counts.get(d["from_loc"], 0) + 1
+    lines = ["📍 <b>Yoʻnalishlar (marshrutlar):</b>\n"]
+    kb_rows = []
+    for r in routes:
+        c = counts.get(r["name"], 0)
+        lines.append(f"• <b>{r['name']}</b> — {c} ta boʻsh")
+        kb_rows.append([InlineKeyboardButton(text=f"🗑 {r['name']} ({c})", callback_data=f"admrdel:{r['id']}")])
+    kb_rows.append([InlineKeyboardButton(text="➕ Yangi yoʻnalish qoʻshish", callback_data="adm:route_add")])
+    kb_rows.append([InlineKeyboardButton(text="🔙 Orqaga", callback_data="adm:home")])
+    await callback.message.edit_text("\n".join(lines), parse_mode="HTML", reply_markup=InlineKeyboardMarkup(inline_keyboard=kb_rows))
+    await callback.answer()
+
+
+@dp.callback_query(F.data == "adm:route_add")
+async def adm_route_add_start(callback: CallbackQuery, state: FSMContext):
+    if not is_admin(callback.from_user.id):
+        return
+    await state.set_state(AdminAddRoute.waiting_for_name)
+    await callback.message.answer("➕ Yangi yoʻnalish nomini yozing (masalan, <b>Yangiyer</b>):", parse_mode="HTML", reply_markup=back_kb("uz"))
+    await callback.answer()
+
+
+@dp.message(AdminAddRoute.waiting_for_name)
+async def adm_route_add_save(message: Message, state: FSMContext):
+    if not is_admin(message.from_user.id):
+        return
+    name = message.text.strip()
+    await state.clear()
+    async with db_pool.acquire() as conn:
+        await conn.execute("INSERT INTO routes (name) VALUES ($1) ON CONFLICT (name) DO NOTHING", name)
+    paid_mode = await is_paid_mode()
+    await message.answer(f"✅ <b>{name}</b> yoʻnalishi qoʻshildi!", parse_mode="HTML", reply_markup=admin_home_kb(paid_mode))
+
+
+@dp.callback_query(F.data.startswith("admrdel:"))
+async def adm_route_del(callback: CallbackQuery):
+    if not is_admin(callback.from_user.id):
+        return
+    rid = int(callback.data.split(":")[1])
+    async with db_pool.acquire() as conn:
+        await conn.execute("DELETE FROM routes WHERE id=$1", rid)
+    await callback.answer("Yoʻnalish oʻchirildi!", show_alert=True)
+    await adm_routes(callback)
+
+
+# --- 3. Buyurtmalar tarixi ---
+@dp.callback_query(F.data == "adm:orders")
+async def adm_orders(callback: CallbackQuery):
+    if not is_admin(callback.from_user.id):
+        return
+    async with db_pool.acquire() as conn:
+        rows = await conn.fetch("""
+            SELECT o.*, d.full_name AS drv_name
+            FROM orders o
+            LEFT JOIN drivers d ON o.accepted_by = d.user_id
+            ORDER BY o.id DESC LIMIT 20
+        """)
+    if not rows:
+        await callback.message.edit_text("📦 Hozircha buyurtmalar yoʻq.", reply_markup=back_to_admin_kb())
+        return await callback.answer()
+    lines = ["📦 <b>Oxirgi buyurtmalar:</b>\n"]
+    for r in rows:
+        dt = r["created_at"].strftime("%d.%m %H:%M") if r["created_at"] else ""
+        st = f"✅ {r['drv_name'] or r['accepted_by']}" if r["accepted_by"] else "⏳ Kutilmoqda"
+        lines.append(f"<b>#{r['id']}</b> ({dt}) | {r['from_loc']} → {r['to_loc']}\n   📞 {r['phone']} | {st}")
+    await callback.message.edit_text("\n".join(lines), parse_mode="HTML", reply_markup=back_to_admin_kb())
+    await callback.answer()
+
+
+# --- 4. Kengaytirilgan haydovchilar boshqaruvi ---
 @dp.callback_query(F.data == "adm:drivers")
 async def adm_drivers(callback: CallbackQuery):
     if not is_admin(callback.from_user.id):
         return
     async with db_pool.acquire() as conn:
-        rows = await conn.fetch("SELECT user_id, full_name, is_banned FROM drivers ORDER BY updated_at DESC LIMIT 20")
+        rows = await conn.fetch("SELECT user_id, full_name, is_banned, status FROM drivers ORDER BY updated_at DESC LIMIT 30")
     if not rows:
         return await callback.answer("Haydovchilar yoʻq!", show_alert=True)
-    kb = [[InlineKeyboardButton(text=f"{'⛔' if r['is_banned'] else '🚘'} {r['full_name']}", callback_data=f"admdrv:{r['user_id']}")] for r in rows]
+    kb = [[InlineKeyboardButton(text=f"{'⛔' if r['is_banned'] else ('🟢' if 'Boʻsh' in (r['status'] or '') else '🚘')} {r['full_name']}", callback_data=f"admdrv:{r['user_id']}")] for r in rows]
     kb.append([InlineKeyboardButton(text="🔙 Orqaga", callback_data="adm:home")])
     await callback.message.edit_text("🚘 Boshqarish uchun haydovchini tanlang:", reply_markup=InlineKeyboardMarkup(inline_keyboard=kb))
     await callback.answer()
@@ -1144,6 +1276,19 @@ async def adm_driver_card(callback: CallbackQuery):
     d = await get_driver(uid)
     if not d:
         return await callback.answer("Topilmadi!")
+    end_dt = parse_dt(d.get("trial_end"))
+    end_str = end_dt.strftime("%d.%m.%Y") if end_dt else "—"
+    rating = f"⭐ {d['rating_sum']/d['rating_count']:.1f} ({d['rating_count']})" if d.get("rating_count", 0) > 0 else "—"
+    route = f"{d.get('from_loc') or '—'} → {d.get('to_loc') or '—'}"
+    cap = (
+        f"👤 <b>{d['full_name']}</b> (<code>{uid}</code>)\n"
+        f"📞 {d['phone']}\n"
+        f"🚘 {d['car_model']} ({d['car_number']})\n"
+        f"Holat: {d['status']} | Blok: {'Ha' if d.get('is_banned') else 'Yoʻq'}\n"
+        f"📍 Yoʻnalish: <b>{route}</b> ({d.get('landmark') or '—'})\n"
+        f"💺 Boʻsh joy: {d.get('seats') or 4} | ⭐ {rating}\n"
+        f"📅 Obuna muddati: {end_str}"
+    )
     kb = InlineKeyboardMarkup(inline_keyboard=[
         [
             InlineKeyboardButton(text="✅ Bandan chiqarish" if d.get("is_banned") else "⛔ Bloklash", callback_data=f"admtogban:{uid}"),
@@ -1153,11 +1298,58 @@ async def adm_driver_card(callback: CallbackQuery):
             InlineKeyboardButton(text="⏳ 1 kun cheklov", callback_data=f"admmute:{uid}:1"),
             InlineKeyboardButton(text="⏳ 3 kun cheklov", callback_data=f"admmute:{uid}:3"),
         ],
+        [
+            InlineKeyboardButton(text="✉️ Xabar yozish", callback_data=f"admmsg:{uid}"),
+            InlineKeyboardButton(text="🔄 Bandman qilish", callback_data=f"admbusy:{uid}"),
+        ],
         [InlineKeyboardButton(text="🗑 Oʻchirish", callback_data=f"admdel:{uid}")],
         [InlineKeyboardButton(text="🔙 Orqaga", callback_data="adm:drivers")],
     ])
-    await callback.message.edit_text(f"👤 <b>{d['full_name']}</b>\n🚘 {d['car_model']} ({d['car_number']})\n📞 {d['phone']}", parse_mode="HTML", reply_markup=kb)
+    if d.get("car_photo"):
+        try:
+            await callback.message.delete()
+        except Exception:
+            pass
+        await callback.message.answer_photo(photo=d["car_photo"], caption=cap, parse_mode="HTML", reply_markup=kb)
+    else:
+        await callback.message.edit_text(cap, parse_mode="HTML", reply_markup=kb)
     await callback.answer()
+
+
+@dp.callback_query(F.data.startswith("admmsg:"))
+async def adm_msg_driver_start(callback: CallbackQuery, state: FSMContext):
+    if not is_admin(callback.from_user.id):
+        return
+    uid = int(callback.data.split(":")[1])
+    await state.update_data(target_uid=uid)
+    await state.set_state(AdminMsgDriver.waiting_for_text)
+    await callback.message.answer(f"✉️ Haydovchiga (<code>{uid}</code>) yuboriladigan xabar matnini yozing:", parse_mode="HTML", reply_markup=back_kb("uz"))
+    await callback.answer()
+
+
+@dp.message(AdminMsgDriver.waiting_for_text)
+async def adm_msg_driver_send(message: Message, state: FSMContext):
+    if not is_admin(message.from_user.id):
+        return
+    data = await state.get_data()
+    uid = data["target_uid"]
+    await state.clear()
+    paid_mode = await is_paid_mode()
+    try:
+        await bot.send_message(uid, f"📩 <b>Admin xabari:</b>\n\n{message.text}", parse_mode="HTML")
+        await message.answer("✅ Xabar yuborildi!", reply_markup=admin_home_kb(paid_mode))
+    except Exception as e:
+        await message.answer(f"❌ Yuborilmadi: {e}", reply_markup=admin_home_kb(paid_mode))
+
+
+@dp.callback_query(F.data.startswith("admbusy:"))
+async def adm_set_busy(callback: CallbackQuery):
+    if not is_admin(callback.from_user.id):
+        return
+    uid = int(callback.data.split(":")[1])
+    async with db_pool.acquire() as conn:
+        await conn.execute("UPDATE drivers SET status='🔴 Bandman', updated_at=NOW() WHERE user_id=$1", uid)
+    await callback.answer("Haydovchi 'Bandman' holatiga oʻtkazildi!", show_alert=True)
 
 
 @dp.callback_query(F.data.startswith("admtogban:"))
@@ -1202,7 +1394,11 @@ async def adm_del(callback: CallbackQuery):
     uid = int(callback.data.split(":")[1])
     async with db_pool.acquire() as conn:
         await conn.execute("DELETE FROM drivers WHERE user_id=$1", uid)
-    await callback.message.edit_text("🗑 Haydovchi oʻchirildi.", reply_markup=back_to_admin_kb())
+    try:
+        await callback.message.delete()
+    except Exception:
+        pass
+    await callback.message.answer("🗑 Haydovchi oʻchirildi.", reply_markup=back_to_admin_kb())
     await callback.answer()
 
 
