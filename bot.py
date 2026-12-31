@@ -45,6 +45,9 @@ LOCATIONS = [
     "Bekobod",
     "Piskent",
     "Toshkent",
+    "Shvernik",
+    "Qoʻshtepa",
+    "Sayt",
 ]
 
 # ================= 4 TA TIL (UZ / UZ-KIRILL / RU / EN) =================
@@ -59,15 +62,15 @@ T = {
         "btn_onway": "🟡 Yoʻlga chiqyapman",
         "btn_busy": "🔴 Bandman",
         "btn_pay": "💳 Obunani uzaytirish",
-        "btn_profile": "👤 Profilim / Obuna",
+        "btn_profile": "👤 Profilim",
         "btn_feedback": "💬 Talab va takliflar",
         "btn_lang": "🌐 Tilni oʻzgartirish",
         "btn_admin": "👑 Admin panel",
-        "btn_cancel": "❌ Bekor qilish",
+        "btn_back": "🔙 Orqaga",
         "btn_phone": "📱 Raqamni yuborish",
         "btn_loc": "📍 Lokatsiya yuborish",
         "btn_skip": "⏭ Oʻtkazib yuborish",
-        "cancelled": "Jarayon bekor qilindi.",
+        "cancelled": "Bosh menyuga qaytdingiz.",
         "sub_expired": "⛔ <b>Obuna muddatingiz tugagan!</b>\n\nDavom etish uchun obunani uzaytiring: <b>{price}</b> ({days} kun)",
         "banned": "⛔ <b>Siz admin tomonidan bloklangansiz.</b>",
         "muted": "⏳ <b>Sizga vaqtinchalik cheklov qoʻyilgan.</b>\nTugash vaqti: <b>{until}</b>",
@@ -86,7 +89,8 @@ T = {
         "reg_model": "Mashina rusumini yozing (masalan, Cobalt, Nexia 3):",
         "reg_num": "Mashina davlat raqamini yozing (masalan, 10 A 123 AA):",
         "reg_photo": "📸 <b>Mashinangiz rasmini (raqami koʻringan holda)</b> yuboring:",
-        "reg_done": "🎉 <b>Tabriklaymiz, roʻyxatdan oʻtdingiz!</b>\n\n🎁 Sizga <b>{days} kunlik bepul sinov muddati</b> berildi ({date} gacha).\nIshni boshlash uchun <b>«🟢 Boʻshman»</b> tugmasini bosing!",
+        "reg_done_free": "🎉 <b>Tabriklaymiz, roʻyxatdan oʻtdingiz!</b>\n\nXizmat hozircha mutlaqo <b>bepul</b>.\nIshni boshlash uchun <b>«🟢 Boʻshman»</b> tugmasini bosing!",
+        "reg_done_paid": "🎉 <b>Tabriklaymiz, roʻyxatdan oʻtdingiz!</b>\n\n🎁 Sizga <b>{days} kunlik bepul sinov muddati</b> berildi ({date} gacha).\nIshni boshlash uchun <b>«🟢 Boʻshman»</b> tugmasini bosing!",
         "send_photo": "❗ Iltimos, rasm (foto) koʻrinishida yuboring.",
         "status_ok": "✅ <b>Holatingiz yangilandi!</b>\n{st} | {fr} → {to}\n📍 {lm} | 💺 {seats}",
         "busy_ok": "🔴 Holatingiz <b>Bandman</b> qilib belgilandi.",
@@ -103,15 +107,15 @@ T = {
         "btn_onway": "🟡 Йўлга чиқяпман",
         "btn_busy": "🔴 Бандман",
         "btn_pay": "💳 Обунани узайтириш",
-        "btn_profile": "👤 Профилим / Обуна",
+        "btn_profile": "👤 Профилим",
         "btn_feedback": "💬 Талаб ва таклифлар",
         "btn_lang": "🌐 Тилни ўзгартириш",
         "btn_admin": "👑 Админ панель",
-        "btn_cancel": "❌ Бекор қилиш",
+        "btn_back": "🔙 Орқага",
         "btn_phone": "📱 Рақамни юбориш",
         "btn_loc": "📍 Локация юбориш",
         "btn_skip": "⏭ Ўтказиб юбориш",
-        "cancelled": "Жараён бекор қилинди.",
+        "cancelled": "Бош менюга қайтдингиз.",
         "sub_expired": "⛔ <b>Обуна муддатингиз тугаган!</b>\n\nДавом этиш учун обунани узайтиринг: <b>{price}</b> ({days} кун)",
         "banned": "⛔ <b>Сиз админ томонидан блоклангансиз.</b>",
         "muted": "⏳ <b>Сизга вақтинчалик чеклов қўйилган.</b>\nТугаш вақти: <b>{until}</b>",
@@ -130,7 +134,8 @@ T = {
         "reg_model": "Машина русумини ёзинг (масалан, Cobalt, Nexia 3):",
         "reg_num": "Машина давлат рақамини ёзинг (масалан, 10 A 123 AA):",
         "reg_photo": "📸 <b>Машинангиз расмини (рақами кўринган ҳолда)</b> юборинг:",
-        "reg_done": "🎉 <b>Табриклаймиз, рўйхатдан ўтдингиз!</b>\n\n🎁 Сизга <b>{days} кунлик бепул синов муддати</b> берилди ({date} гача).\nИшни бошлаш учун <b>«🟢 Бўшман»</b> тугмасини босинг!",
+        "reg_done_free": "🎉 <b>Табриклаймиз, рўйхатдан ўтдингиз!</b>\n\nХизмат ҳозирча мутлақо <b>бепул</b>.\nИшни бошлаш учун <b>«🟢 Бўшман»</b> тугмасини босинг!",
+        "reg_done_paid": "🎉 <b>Табриклаймиз, рўйхатдан ўтдингиз!</b>\n\n🎁 Сизга <b>{days} кунлик бепул синов муддати</b> берилди ({date} гача).\nИшни бошлаш учун <b>«🟢 Бўшман»</b> тугмасини босинг!",
         "send_photo": "❗ Илтимос, расм (фото) кўринишида юборинг.",
         "status_ok": "✅ <b>Ҳолатингиз янгиланди!</b>\n{st} | {fr} → {to}\n📍 {lm} | 💺 {seats}",
         "busy_ok": "🔴 Ҳолатингиз <b>Бандман</b> қилиб белгиланди.",
@@ -147,15 +152,15 @@ T = {
         "btn_onway": "🟡 Выезжаю",
         "btn_busy": "🔴 Занят",
         "btn_pay": "💳 Продлить подписку",
-        "btn_profile": "👤 Профиль / Подписка",
+        "btn_profile": "👤 Профиль",
         "btn_feedback": "💬 Жалобы и предложения",
         "btn_lang": "🌐 Сменить язык",
         "btn_admin": "👑 Админ панель",
-        "btn_cancel": "❌ Отмена",
+        "btn_back": "🔙 Назад",
         "btn_phone": "📱 Отправить номер",
         "btn_loc": "📍 Отправить локацию",
         "btn_skip": "⏭ Пропустить",
-        "cancelled": "Действие отменено.",
+        "cancelled": "Вы вернулись в главное меню.",
         "sub_expired": "⛔ <b>Срок вашей подписки истёк!</b>\n\nДля продолжения продлите подписку: <b>{price}</b> ({days} дней)",
         "banned": "⛔ <b>Вы заблокированы администратором.</b>",
         "muted": "⏳ <b>Вам выдано временное ограничение.</b>\nДо: <b>{until}</b>",
@@ -174,7 +179,8 @@ T = {
         "reg_model": "Марка машины (например, Cobalt, Nexia 3):",
         "reg_num": "Госномер машины (например, 10 A 123 AA):",
         "reg_photo": "📸 Отправьте <b>фото машины (с видимым номером)</b>:",
-        "reg_done": "🎉 <b>Поздравляем, вы зарегистрированы!</b>\n\n🎁 Вам дано <b>{days} дней бесплатно</b> (до {date}).\nЧтобы начать работу, нажмите <b>«🟢 Свободен»</b>!",
+        "reg_done_free": "🎉 <b>Поздравляем, вы зарегистрированы!</b>\n\nСервис сейчас полностью <b>бесплатный</b>.\nЧтобы начать работу, нажмите <b>«🟢 Свободен»</b>!",
+        "reg_done_paid": "🎉 <b>Поздравляем, вы зарегистрированы!</b>\n\n🎁 Вам дано <b>{days} дней бесплатно</b> (до {date}).\nЧтобы начать работу, нажмите <b>«🟢 Свободен»</b>!",
         "send_photo": "❗ Пожалуйста, отправьте фотографию.",
         "status_ok": "✅ <b>Статус обновлён!</b>\n{st} | {fr} → {to}\n📍 {lm} | 💺 {seats}",
         "busy_ok": "🔴 Ваш статус изменён на <b>Занят</b>.",
@@ -191,15 +197,15 @@ T = {
         "btn_onway": "🟡 On the way",
         "btn_busy": "🔴 Busy",
         "btn_pay": "💳 Renew subscription",
-        "btn_profile": "👤 Profile / Subscription",
+        "btn_profile": "👤 Profile",
         "btn_feedback": "💬 Feedback & Support",
         "btn_lang": "🌐 Change language",
         "btn_admin": "👑 Admin panel",
-        "btn_cancel": "❌ Cancel",
+        "btn_back": "🔙 Back",
         "btn_phone": "📱 Share phone",
         "btn_loc": "📍 Share location",
         "btn_skip": "⏭ Skip",
-        "cancelled": "Action cancelled.",
+        "cancelled": "Returned to main menu.",
         "sub_expired": "⛔ <b>Your subscription has expired!</b>\n\nRenew to continue: <b>{price}</b> ({days} days)",
         "banned": "⛔ <b>You have been banned by the admin.</b>",
         "muted": "⏳ <b>You are temporarily restricted.</b>\nUntil: <b>{until}</b>",
@@ -218,7 +224,8 @@ T = {
         "reg_model": "Car model (e.g., Cobalt, Nexia 3):",
         "reg_num": "License plate number (e.g., 10 A 123 AA):",
         "reg_photo": "📸 Send a <b>photo of your car (plate visible)</b>:",
-        "reg_done": "🎉 <b>Welcome! You are registered!</b>\n\n🎁 You got a <b>{days}-day free trial</b> (until {date}).\nTap <b>«🟢 Free»</b> to start!",
+        "reg_done_free": "🎉 <b>Welcome! You are registered!</b>\n\nThe service is currently <b>free</b>.\nTap <b>«🟢 Free»</b> to start!",
+        "reg_done_paid": "🎉 <b>Welcome! You are registered!</b>\n\n🎁 You got a <b>{days}-day free trial</b> (until {date}).\nTap <b>«🟢 Free»</b> to start!",
         "send_photo": "❗ Please send a photo.",
         "status_ok": "✅ <b>Status updated!</b>\n{st} | {fr} → {to}\n📍 {lm} | 💺 {seats}",
         "busy_ok": "🔴 Your status is now <b>Busy</b>.",
@@ -278,7 +285,21 @@ def is_admin(user_id: int) -> bool:
     return user_id == ADMIN_ID
 
 
-def is_sub_active(driver) -> bool:
+async def is_paid_mode() -> bool:
+    async with db_pool.acquire() as conn:
+        val = await conn.fetchval("SELECT value FROM settings WHERE key='paid_mode'")
+    return val == "1"
+
+
+async def set_paid_mode(enabled: bool):
+    async with db_pool.acquire() as conn:
+        await conn.execute("""
+            INSERT INTO settings (key, value) VALUES ('paid_mode', $1)
+            ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
+        """, "1" if enabled else "0")
+
+
+def is_sub_active(driver, paid_mode: bool = False) -> bool:
     if not driver:
         return False
     if is_admin(driver["user_id"]):
@@ -288,6 +309,8 @@ def is_sub_active(driver) -> bool:
     mute_until = parse_dt(driver.get("mute_until"))
     if mute_until and mute_until > datetime.now():
         return False
+    if not paid_mode:
+        return True
     trial_end = parse_dt(driver.get("trial_end"))
     return bool(trial_end and trial_end > datetime.now())
 
@@ -336,6 +359,16 @@ async def init_db():
     global db_pool
     db_pool = await asyncpg.create_pool(DATABASE_URL)
     async with db_pool.acquire() as conn:
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS settings (
+                key TEXT PRIMARY KEY,
+                value TEXT
+            );
+        """)
+        await conn.execute("""
+            INSERT INTO settings (key, value) VALUES ('paid_mode', '0')
+            ON CONFLICT (key) DO NOTHING;
+        """)
         await conn.execute("""
             CREATE TABLE IF NOT EXISTS drivers (
                 user_id BIGINT PRIMARY KEY,
@@ -416,10 +449,11 @@ def lang_kb():
             InlineKeyboardButton(text="🇷🇺 Русский", callback_data="lang:ru"),
             InlineKeyboardButton(text="🇬🇧 English", callback_data="lang:en"),
         ],
+        [InlineKeyboardButton(text="🔙 Orqaga", callback_data="go_home")],
     ])
 
 
-def main_menu_kb(lang: str, driver: dict | None = None, user_id: int = 0):
+def main_menu_kb(lang: str, driver: dict | None = None, user_id: int = 0, paid_mode: bool = False):
     t = T[lang]
     is_drv = bool(driver)
     buttons = [
@@ -428,7 +462,10 @@ def main_menu_kb(lang: str, driver: dict | None = None, user_id: int = 0):
     ]
     if is_drv:
         buttons.append([KeyboardButton(text=t["btn_free"]), KeyboardButton(text=t["btn_onway"])])
-        buttons.append([KeyboardButton(text=t["btn_busy"]), KeyboardButton(text=t["btn_pay"])])
+        if paid_mode:
+            buttons.append([KeyboardButton(text=t["btn_busy"]), KeyboardButton(text=t["btn_pay"])])
+        else:
+            buttons.append([KeyboardButton(text=t["btn_busy"])])
         buttons.append([KeyboardButton(text=t["btn_profile"]), KeyboardButton(text=t["btn_feedback"])])
     else:
         buttons.append([KeyboardButton(text=t["btn_reg"]), KeyboardButton(text=t["btn_feedback"])])
@@ -443,19 +480,23 @@ def main_menu_kb(lang: str, driver: dict | None = None, user_id: int = 0):
 def sub_expired_kb(lang: str):
     t = T[lang]
     return ReplyKeyboardMarkup(
-        keyboard=[[KeyboardButton(text=t["btn_pay"])], [KeyboardButton(text=t["btn_profile"])]],
+        keyboard=[
+            [KeyboardButton(text=t["btn_pay"])],
+            [KeyboardButton(text=t["btn_profile"])],
+            [KeyboardButton(text=t["btn_back"])],
+        ],
         resize_keyboard=True,
     )
 
 
 def loc_kb(lang: str):
     rows = [[KeyboardButton(text=loc) for loc in LOCATIONS[i:i + 2]] for i in range(0, len(LOCATIONS), 2)]
-    rows.append([KeyboardButton(text=T[lang]["btn_cancel"])])
+    rows.append([KeyboardButton(text=T[lang]["btn_back"])])
     return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True)
 
 
-def cancel_kb(lang: str):
-    return ReplyKeyboardMarkup(keyboard=[[KeyboardButton(text=T[lang]["btn_cancel"])]], resize_keyboard=True)
+def back_kb(lang: str):
+    return ReplyKeyboardMarkup(keyboard=[[KeyboardButton(text=T[lang]["btn_back"])]], resize_keyboard=True)
 
 
 def phone_kb(lang: str):
@@ -463,7 +504,7 @@ def phone_kb(lang: str):
     return ReplyKeyboardMarkup(
         keyboard=[
             [KeyboardButton(text=t["btn_phone"], request_contact=True)],
-            [KeyboardButton(text=t["btn_cancel"])],
+            [KeyboardButton(text=t["btn_back"])],
         ],
         resize_keyboard=True,
     )
@@ -474,13 +515,14 @@ def gps_kb(lang: str):
     return ReplyKeyboardMarkup(
         keyboard=[
             [KeyboardButton(text=t["btn_loc"], request_location=True)],
-            [KeyboardButton(text=t["btn_skip"]), KeyboardButton(text=t["btn_cancel"])],
+            [KeyboardButton(text=t["btn_skip"]), KeyboardButton(text=t["btn_back"])],
         ],
         resize_keyboard=True,
     )
 
 
-def admin_home_kb():
+def admin_home_kb(paid_mode: bool):
+    tarif_text = "💰 Tarif: Pullik (Oʻchirish)" if paid_mode else "🆓 Tarif: Bepul (Pullikni yoqish)"
     return InlineKeyboardMarkup(inline_keyboard=[
         [
             InlineKeyboardButton(text="📊 Statistika", callback_data="adm:stats"),
@@ -490,7 +532,13 @@ def admin_home_kb():
             InlineKeyboardButton(text="👥 Foydalanuvchilar", callback_data="adm:users"),
             InlineKeyboardButton(text="📢 Eʼlon yuborish", callback_data="adm:broadcast"),
         ],
+        [InlineKeyboardButton(text=tarif_text, callback_data="adm:toggle_paid")],
+        [InlineKeyboardButton(text="🔙 Orqaga", callback_data="go_home")],
     ])
+
+
+def back_to_admin_kb():
+    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="🔙 Orqaga", callback_data="adm:home")]])
 
 
 # ================= /START VA TIL TANLASH =================
@@ -520,6 +568,18 @@ async def change_lang_cmd(message: Message, state: FSMContext):
     )
 
 
+@dp.callback_query(F.data == "go_home")
+async def on_go_home(callback: CallbackQuery, state: FSMContext):
+    await state.clear()
+    lang = await get_lang(callback.from_user.id)
+    try:
+        await callback.message.delete()
+    except Exception:
+        pass
+    await show_home(callback.message, lang, user_id=callback.from_user.id)
+    await callback.answer()
+
+
 @dp.callback_query(F.data.startswith("lang:"))
 async def on_lang_selected(callback: CallbackQuery):
     lang = callback.data.split(":")[1]
@@ -537,6 +597,7 @@ async def on_lang_selected(callback: CallbackQuery):
 async def show_home(message: Message, lang: str, user_id: int | None = None):
     uid = user_id or message.from_user.id
     t = T[lang]
+    paid_mode = await is_paid_mode()
     driver = await get_driver(uid)
     if driver and not is_admin(uid):
         if driver.get("is_banned"):
@@ -546,30 +607,34 @@ async def show_home(message: Message, lang: str, user_id: int | None = None):
         if mute_until and mute_until > datetime.now():
             await message.answer(t["muted"].format(until=mute_until.strftime("%d.%m.%Y %H:%M")), parse_mode="HTML")
             return
-        if not is_sub_active(driver):
+        if paid_mode and not is_sub_active(driver, paid_mode):
             await message.answer(t["sub_expired"].format(price=SUB_PRICE, days=SUB_DAYS), parse_mode="HTML", reply_markup=sub_expired_kb(lang))
             return
 
-    await message.answer(t["welcome"], parse_mode="HTML", reply_markup=main_menu_kb(lang, driver, uid))
+    await message.answer(t["welcome"], parse_mode="HTML", reply_markup=main_menu_kb(lang, driver, uid, paid_mode))
 
 
-@dp.message(F.text.in_(ALL_BTNS["btn_cancel"]))
+@dp.message(F.text.in_(ALL_BTNS["btn_back"]))
 @dp.message(Command("cancel"))
-async def cmd_cancel(message: Message, state: FSMContext):
+async def cmd_back(message: Message, state: FSMContext):
     await state.clear()
     lang = await get_lang(message.from_user.id)
+    paid_mode = await is_paid_mode()
     driver = await get_driver(message.from_user.id)
-    if driver and not is_sub_active(driver):
+    if driver and paid_mode and not is_sub_active(driver, paid_mode):
         await message.answer(T[lang]["cancelled"], reply_markup=sub_expired_kb(lang))
     else:
-        await message.answer(T[lang]["cancelled"], reply_markup=main_menu_kb(lang, driver, message.from_user.id))
+        await message.answer(T[lang]["cancelled"], reply_markup=main_menu_kb(lang, driver, message.from_user.id, paid_mode))
 
 
 @dp.message(F.text.in_(ALL_BTNS["btn_feedback"]))
 async def feedback_group(message: Message):
     lang = await get_lang(message.from_user.id)
     t = T[lang]
-    kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=t["feedback_btn"], url=FEEDBACK_GROUP_URL)]])
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text=t["feedback_btn"], url=FEEDBACK_GROUP_URL)],
+        [InlineKeyboardButton(text=t["btn_back"], callback_data="go_home")],
+    ])
     await message.answer(t["feedback_txt"], parse_mode="HTML", reply_markup=kb)
 
 
@@ -577,15 +642,17 @@ async def feedback_group(message: Message):
 @dp.message(F.text.in_(ALL_BTNS["btn_list"]))
 async def show_drivers_list(message: Message):
     lang = await get_lang(message.from_user.id)
+    paid_mode = await is_paid_mode()
     async with db_pool.acquire() as conn:
         rows = await conn.fetch("""
             SELECT * FROM drivers
             WHERE is_banned = FALSE
             ORDER BY CASE WHEN status = '🟢 Boʻshman' THEN 1 WHEN status = '🟡 Yoʻlga chiqyapman' THEN 2 ELSE 3 END, updated_at DESC
         """)
-    active = [dict(r) for r in rows if is_sub_active(dict(r))]
+    active = [dict(r) for r in rows if is_sub_active(dict(r), paid_mode)]
+    kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=T[lang]["btn_back"], callback_data="go_home")]])
     if not active:
-        await message.answer(T[lang]["no_drivers"])
+        await message.answer(T[lang]["no_drivers"], reply_markup=kb)
         return
 
     lines = [f"{T[lang]['btn_list']}\n"]
@@ -595,10 +662,10 @@ async def show_drivers_list(message: Message):
         if r.get("from_loc") and r.get("to_loc") and r.get("status") != "🔴 Bandman":
             route = f"\n   📍 {r['from_loc']} → {r['to_loc']} ({r.get('landmark') or ''}) | 💺 {r.get('seats') or 4}"
         lines.append(f"{i}. {r['status']} — <b>{r['full_name']}</b>{rating}\n   🚘 {r['car_model']} ({r['car_number']}) | 📞 {r['phone']}{route}")
-    await message.answer("\n".join(lines), parse_mode="HTML")
+    await message.answer("\n".join(lines), parse_mode="HTML", reply_markup=kb)
 
 
-# ================= HAYDOVCHI ROʻYXATDAN OʻTISH (DARHOL FAOL + ADMINGA XABAR) =================
+# ================= HAYDOVCHI ROʻYXATDAN OʻTISH =================
 @dp.message(F.text.in_(ALL_BTNS["btn_reg"]))
 async def driver_reg_start(message: Message, state: FSMContext):
     lang = await get_lang(message.from_user.id)
@@ -607,7 +674,7 @@ async def driver_reg_start(message: Message, state: FSMContext):
         await show_home(message, lang)
         return
     await state.set_state(DriverReg.full_name)
-    await message.answer(T[lang]["reg_name"], reply_markup=cancel_kb(lang))
+    await message.answer(T[lang]["reg_name"], reply_markup=back_kb(lang))
 
 
 @dp.message(DriverReg.full_name)
@@ -625,7 +692,7 @@ async def driver_reg_phone(message: Message, state: FSMContext):
     phone = message.contact.phone_number if message.contact else message.text.strip()
     await state.update_data(phone=phone)
     await state.set_state(DriverReg.car_model)
-    await message.answer(T[lang]["reg_model"], reply_markup=cancel_kb(lang))
+    await message.answer(T[lang]["reg_model"], reply_markup=back_kb(lang))
 
 
 @dp.message(DriverReg.car_model)
@@ -633,7 +700,7 @@ async def driver_reg_model(message: Message, state: FSMContext):
     lang = await get_lang(message.from_user.id)
     await state.update_data(car_model=message.text.strip())
     await state.set_state(DriverReg.car_number)
-    await message.answer(T[lang]["reg_num"], reply_markup=cancel_kb(lang))
+    await message.answer(T[lang]["reg_num"], reply_markup=back_kb(lang))
 
 
 @dp.message(DriverReg.car_number)
@@ -641,12 +708,13 @@ async def driver_reg_number(message: Message, state: FSMContext):
     lang = await get_lang(message.from_user.id)
     await state.update_data(car_number=message.text.strip())
     await state.set_state(DriverReg.car_photo)
-    await message.answer(T[lang]["reg_photo"], parse_mode="HTML", reply_markup=cancel_kb(lang))
+    await message.answer(T[lang]["reg_photo"], parse_mode="HTML", reply_markup=back_kb(lang))
 
 
 @dp.message(DriverReg.car_photo, F.photo)
 async def driver_reg_finish(message: Message, state: FSMContext):
     lang = await get_lang(message.from_user.id)
+    paid_mode = await is_paid_mode()
     data = await state.get_data()
     photo_id = message.photo[-1].file_id
     uid = message.from_user.id
@@ -665,15 +733,13 @@ async def driver_reg_finish(message: Message, state: FSMContext):
         """, uid, data["full_name"], data["phone"], data["car_model"], data["car_number"], photo_id, trial_end_str)
     await state.clear()
 
-    # Adminga faqat xabar (bildirishnoma) boradi — tasdiqlash tugmalari yo'q
     if ADMIN_ID:
         cap = (
             f"🆕 <b>Yangi haydovchi qoʻshildi!</b>\n\n"
             f"👤 Ism: <b>{data['full_name']}</b>\n"
             f"🆔 ID: <code>{uid}</code>\n"
             f"📞 Telefon: <b>{data['phone']}</b>\n"
-            f"🚘 Mashina: <b>{data['car_model']}</b> ({data['car_number']})\n"
-            f"📅 Sinov muddati: <b>{date_str}</b> gacha ({TRIAL_DAYS} kun)"
+            f"🚘 Mashina: <b>{data['car_model']}</b> ({data['car_number']})"
         )
         try:
             await bot.send_photo(ADMIN_ID, photo=photo_id, caption=cap, parse_mode="HTML")
@@ -681,43 +747,48 @@ async def driver_reg_finish(message: Message, state: FSMContext):
             pass
 
     driver = await get_driver(uid)
-    await message.answer(
-        T[lang]["reg_done"].format(days=TRIAL_DAYS, date=date_str),
-        parse_mode="HTML",
-        reply_markup=main_menu_kb(lang, driver, uid),
-    )
+    txt = T[lang]["reg_done_paid"].format(days=TRIAL_DAYS, date=date_str) if paid_mode else T[lang]["reg_done_free"]
+    await message.answer(txt, parse_mode="HTML", reply_markup=main_menu_kb(lang, driver, uid, paid_mode))
 
 
 @dp.message(DriverReg.car_photo)
 async def driver_reg_photo_err(message: Message):
     lang = await get_lang(message.from_user.id)
-    await message.answer(T[lang]["send_photo"], parse_mode="HTML")
+    await message.answer(T[lang]["send_photo"], parse_mode="HTML", reply_markup=back_kb(lang))
 
 
 # ================= PROFIL VA HOLATLAR =================
 @dp.message(F.text.in_(ALL_BTNS["btn_profile"]))
 async def show_profile(message: Message):
     lang = await get_lang(message.from_user.id)
+    paid_mode = await is_paid_mode()
     driver = await get_driver(message.from_user.id)
     if not driver:
         return
     adm = is_admin(driver["user_id"])
     end_dt = parse_dt(driver.get("trial_end"))
-    end_str = "♾ Admin" if adm else (end_dt.strftime("%d.%m.%Y") if end_dt else "—")
+    if adm:
+        end_str = "♾ Admin"
+    elif not paid_mode:
+        end_str = "♾ Bepul"
+    else:
+        end_str = end_dt.strftime("%d.%m.%Y") if end_dt else "—"
     rating = f"⭐ {driver['rating_sum']/driver['rating_count']:.1f} ({driver['rating_count']})" if driver.get("rating_count", 0) > 0 else "—"
+    kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=T[lang]["btn_back"], callback_data="go_home")]])
     await message.answer(
         f"👤 <b>{driver['full_name']}</b>\n📞 {driver['phone']}\n🚘 {driver['car_model']} ({driver['car_number']})\n"
         f"Holat: {driver['status']}\n⭐ {rating}\n📅 {end_str}",
         parse_mode="HTML",
-        reply_markup=main_menu_kb(lang, driver, message.from_user.id) if is_sub_active(driver) else sub_expired_kb(lang),
+        reply_markup=kb,
     )
 
 
 @dp.message(F.text.in_(ALL_BTNS["btn_free"] | ALL_BTNS["btn_onway"]))
 async def status_start(message: Message, state: FSMContext):
     lang = await get_lang(message.from_user.id)
+    paid_mode = await is_paid_mode()
     driver = await get_driver(message.from_user.id)
-    if not driver or not is_sub_active(driver):
+    if not driver or not is_sub_active(driver, paid_mode):
         await message.answer(T[lang]["sub_expired"].format(price=SUB_PRICE, days=SUB_DAYS), parse_mode="HTML", reply_markup=sub_expired_kb(lang))
         return
     st_val = "🟢 Boʻshman" if message.text in ALL_BTNS["btn_free"] else "🟡 Yoʻlga chiqyapman"
@@ -743,7 +814,7 @@ async def status_to(message: Message, state: FSMContext):
         return await message.answer(T[lang]["choose_list"], reply_markup=loc_kb(lang))
     await state.update_data(to_loc=message.text)
     await state.set_state(DriverStatus.landmark)
-    await message.answer(T[lang]["ask_landmark"], reply_markup=cancel_kb(lang))
+    await message.answer(T[lang]["ask_landmark"], reply_markup=back_kb(lang))
 
 
 @dp.message(DriverStatus.landmark)
@@ -751,12 +822,13 @@ async def status_landmark(message: Message, state: FSMContext):
     lang = await get_lang(message.from_user.id)
     await state.update_data(landmark=message.text.strip())
     await state.set_state(DriverStatus.seats)
-    await message.answer(T[lang]["ask_seats"], reply_markup=cancel_kb(lang))
+    await message.answer(T[lang]["ask_seats"], reply_markup=back_kb(lang))
 
 
 @dp.message(DriverStatus.seats)
 async def status_finish(message: Message, state: FSMContext):
     lang = await get_lang(message.from_user.id)
+    paid_mode = await is_paid_mode()
     seats = int(message.text) if message.text.isdigit() else 4
     data = await state.get_data()
     async with db_pool.acquire() as conn:
@@ -769,7 +841,7 @@ async def status_finish(message: Message, state: FSMContext):
     await message.answer(
         T[lang]["status_ok"].format(st=data["new_status"], fr=data["from_loc"], to=data["to_loc"], lm=data["landmark"], seats=seats),
         parse_mode="HTML",
-        reply_markup=main_menu_kb(lang, driver, message.from_user.id),
+        reply_markup=main_menu_kb(lang, driver, message.from_user.id, paid_mode),
     )
 
 
@@ -777,12 +849,13 @@ async def status_finish(message: Message, state: FSMContext):
 async def status_busy(message: Message, state: FSMContext):
     await state.clear()
     lang = await get_lang(message.from_user.id)
+    paid_mode = await is_paid_mode()
     driver = await get_driver(message.from_user.id)
-    if not driver or not is_sub_active(driver):
+    if not driver or not is_sub_active(driver, paid_mode):
         return
     async with db_pool.acquire() as conn:
         await conn.execute("UPDATE drivers SET status='🔴 Bandman', updated_at=NOW() WHERE user_id=$1", message.from_user.id)
-    await message.answer(T[lang]["busy_ok"], parse_mode="HTML", reply_markup=main_menu_kb(lang, driver, message.from_user.id))
+    await message.answer(T[lang]["busy_ok"], parse_mode="HTML", reply_markup=main_menu_kb(lang, driver, message.from_user.id, paid_mode))
 
 
 # ================= BUYURTMA (GPS + QABUL QILISH TUGMASI) =================
@@ -826,6 +899,7 @@ async def order_phone(message: Message, state: FSMContext):
 @dp.message(OrderState.location)
 async def order_finish(message: Message, state: FSMContext):
     lang = await get_lang(message.from_user.id)
+    paid_mode = await is_paid_mode()
     data = await state.get_data()
     lat = message.location.latitude if message.location else None
     lon = message.location.longitude if message.location else None
@@ -844,7 +918,7 @@ async def order_finish(message: Message, state: FSMContext):
 
     sent = 0
     for row in active_drivers:
-        if is_sub_active(dict(row)):
+        if is_sub_active(dict(row), paid_mode):
             try:
                 await bot.send_message(row["user_id"], text, parse_mode="HTML", reply_markup=kb)
                 sent += 1
@@ -852,7 +926,7 @@ async def order_finish(message: Message, state: FSMContext):
                 pass
 
     driver = await get_driver(message.from_user.id)
-    await message.answer(T[lang]["order_sent"].format(n=sent), parse_mode="HTML", reply_markup=main_menu_kb(lang, driver, message.from_user.id))
+    await message.answer(T[lang]["order_sent"].format(n=sent), parse_mode="HTML", reply_markup=main_menu_kb(lang, driver, message.from_user.id, paid_mode))
 
 
 @dp.callback_query(F.data.startswith("take:"))
@@ -904,17 +978,21 @@ async def handle_rating(callback: CallbackQuery):
 @dp.message(F.text.in_(ALL_BTNS["btn_pay"]))
 async def start_payment(message: Message, state: FSMContext):
     lang = await get_lang(message.from_user.id)
+    if not await is_paid_mode():
+        await show_home(message, lang)
+        return
     await state.set_state(PaymentState.waiting_for_receipt)
     await message.answer(
         T[lang]["pay_info"].format(price=SUB_PRICE, days=SUB_DAYS, card=CARD_NUMBER, owner=CARD_OWNER),
         parse_mode="HTML",
-        reply_markup=cancel_kb(lang),
+        reply_markup=back_kb(lang),
     )
 
 
 @dp.message(PaymentState.waiting_for_receipt, F.photo)
 async def receive_receipt(message: Message, state: FSMContext):
     lang = await get_lang(message.from_user.id)
+    paid_mode = await is_paid_mode()
     uid = message.from_user.id
     kb = InlineKeyboardMarkup(inline_keyboard=[[
         InlineKeyboardButton(text=f"✅ +{SUB_DAYS} kun", callback_data=f"pay_ok:{uid}"),
@@ -923,7 +1001,7 @@ async def receive_receipt(message: Message, state: FSMContext):
     await bot.send_photo(ADMIN_ID, photo=message.photo[-1].file_id, caption=f"🧾 Toʻlov cheki!\n👤 {message.from_user.full_name}\n🆔 <code>{uid}</code>", parse_mode="HTML", reply_markup=kb)
     await state.clear()
     driver = await get_driver(uid)
-    await message.answer(T[lang]["pay_sent"], parse_mode="HTML", reply_markup=main_menu_kb(lang, driver, uid) if (driver and is_sub_active(driver)) else sub_expired_kb(lang))
+    await message.answer(T[lang]["pay_sent"], parse_mode="HTML", reply_markup=main_menu_kb(lang, driver, uid, paid_mode) if (driver and is_sub_active(driver, paid_mode)) else sub_expired_kb(lang))
 
 
 @dp.callback_query(F.data.startswith("pay_ok:"))
@@ -932,6 +1010,7 @@ async def approve_payment(callback: CallbackQuery):
         return await callback.answer("Faqat admin!", show_alert=True)
     try:
         uid = int(callback.data.split(":")[1])
+        paid_mode = await is_paid_mode()
         async with db_pool.acquire() as conn:
             row = await conn.fetchrow("SELECT trial_end FROM drivers WHERE user_id=$1", uid)
             now = datetime.now()
@@ -950,7 +1029,7 @@ async def approve_payment(callback: CallbackQuery):
         d_lang = await get_lang(uid)
         drv = await get_driver(uid)
         try:
-            await bot.send_message(uid, f"🎉 Obunangiz {ds} gacha uzaytirildi!", reply_markup=main_menu_kb(d_lang, drv, uid))
+            await bot.send_message(uid, f"🎉 Obunangiz {ds} gacha uzaytirildi!", reply_markup=main_menu_kb(d_lang, drv, uid, paid_mode))
         except Exception:
             pass
         await callback.answer("Tasdiqlandi!", show_alert=True)
@@ -987,7 +1066,43 @@ async def reject_payment(callback: CallbackQuery):
 async def admin_panel(message: Message):
     if not is_admin(message.from_user.id):
         return
-    await message.answer("👑 <b>Ravot Taxi — Admin panel</b>\nKerakli boʻlimni tanlang:", parse_mode="HTML", reply_markup=admin_home_kb())
+    paid_mode = await is_paid_mode()
+    st = "Pullik (faol)" if paid_mode else "Bepul (toʻlovlar yashirilgan)"
+    await message.answer(
+        f"👑 <b>Ravot Taxi — Admin panel</b>\nHozirgi rejim: <b>{st}</b>\nKerakli boʻlimni tanlang:",
+        parse_mode="HTML",
+        reply_markup=admin_home_kb(paid_mode),
+    )
+
+
+@dp.callback_query(F.data == "adm:home")
+async def adm_home_cb(callback: CallbackQuery):
+    if not is_admin(callback.from_user.id):
+        return
+    paid_mode = await is_paid_mode()
+    st = "Pullik (faol)" if paid_mode else "Bepul (toʻlovlar yashirilgan)"
+    await callback.message.edit_text(
+        f"👑 <b>Ravot Taxi — Admin panel</b>\nHozirgi rejim: <b>{st}</b>\nKerakli boʻlimni tanlang:",
+        parse_mode="HTML",
+        reply_markup=admin_home_kb(paid_mode),
+    )
+    await callback.answer()
+
+
+@dp.callback_query(F.data == "adm:toggle_paid")
+async def adm_toggle_paid(callback: CallbackQuery):
+    if not is_admin(callback.from_user.id):
+        return
+    cur = await is_paid_mode()
+    new_val = not cur
+    await set_paid_mode(new_val)
+    st = "Pullik (faol)" if new_val else "Bepul (toʻlovlar yashirilgan)"
+    await callback.message.edit_text(
+        f"👑 <b>Ravot Taxi — Admin panel</b>\nHozirgi rejim: <b>{st}</b>\nKerakli boʻlimni tanlang:",
+        parse_mode="HTML",
+        reply_markup=admin_home_kb(new_val),
+    )
+    await callback.answer("Pullik tarif yoqildi!" if new_val else "Bepul rejim yoqildi!", show_alert=True)
 
 
 @dp.callback_query(F.data == "adm:stats")
@@ -999,7 +1114,11 @@ async def adm_stats(callback: CallbackQuery):
         d = await conn.fetchval("SELECT COUNT(*) FROM drivers")
         f = await conn.fetchval("SELECT COUNT(*) FROM drivers WHERE status IN ('🟢 Boʻshman', '🟡 Yoʻlga chiqyapman')")
         b = await conn.fetchval("SELECT COUNT(*) FROM drivers WHERE is_banned=TRUE")
-    await callback.message.answer(f"📊 <b>Statistika</b>\n👥 Foydalanuvchilar: <b>{u}</b>\n🚘 Haydovchilar: <b>{d}</b>\n🟢 Boʻsh/yoʻlda: <b>{f}</b>\n⛔ Bloklangan: <b>{b}</b>", parse_mode="HTML", reply_markup=admin_home_kb())
+    await callback.message.edit_text(
+        f"📊 <b>Statistika</b>\n👥 Foydalanuvchilar: <b>{u}</b>\n🚘 Haydovchilar: <b>{d}</b>\n🟢 Boʻsh/yoʻlda: <b>{f}</b>\n⛔ Bloklangan: <b>{b}</b>",
+        parse_mode="HTML",
+        reply_markup=back_to_admin_kb(),
+    )
     await callback.answer()
 
 
@@ -1012,7 +1131,8 @@ async def adm_drivers(callback: CallbackQuery):
     if not rows:
         return await callback.answer("Haydovchilar yoʻq!", show_alert=True)
     kb = [[InlineKeyboardButton(text=f"{'⛔' if r['is_banned'] else '🚘'} {r['full_name']}", callback_data=f"admdrv:{r['user_id']}")] for r in rows]
-    await callback.message.answer("🚘 Boshqarish uchun haydovchini tanlang:", reply_markup=InlineKeyboardMarkup(inline_keyboard=kb))
+    kb.append([InlineKeyboardButton(text="🔙 Orqaga", callback_data="adm:home")])
+    await callback.message.edit_text("🚘 Boshqarish uchun haydovchini tanlang:", reply_markup=InlineKeyboardMarkup(inline_keyboard=kb))
     await callback.answer()
 
 
@@ -1034,8 +1154,9 @@ async def adm_driver_card(callback: CallbackQuery):
             InlineKeyboardButton(text="⏳ 3 kun cheklov", callback_data=f"admmute:{uid}:3"),
         ],
         [InlineKeyboardButton(text="🗑 Oʻchirish", callback_data=f"admdel:{uid}")],
+        [InlineKeyboardButton(text="🔙 Orqaga", callback_data="adm:drivers")],
     ])
-    await callback.message.answer(f"👤 <b>{d['full_name']}</b>\n🚘 {d['car_model']} ({d['car_number']})\n📞 {d['phone']}", parse_mode="HTML", reply_markup=kb)
+    await callback.message.edit_text(f"👤 <b>{d['full_name']}</b>\n🚘 {d['car_model']} ({d['car_number']})\n📞 {d['phone']}", parse_mode="HTML", reply_markup=kb)
     await callback.answer()
 
 
@@ -1081,7 +1202,7 @@ async def adm_del(callback: CallbackQuery):
     uid = int(callback.data.split(":")[1])
     async with db_pool.acquire() as conn:
         await conn.execute("DELETE FROM drivers WHERE user_id=$1", uid)
-    await callback.message.edit_text("🗑 Haydovchi oʻchirildi.")
+    await callback.message.edit_text("🗑 Haydovchi oʻchirildi.", reply_markup=back_to_admin_kb())
     await callback.answer()
 
 
@@ -1094,7 +1215,7 @@ async def adm_users(callback: CallbackQuery):
     lines = ["👥 <b>Oxirgi kirib-chiqqanlar:</b>\n"]
     for i, r in enumerate(rows, 1):
         lines.append(f"{i}. <b>{r['full_name']}</b> {('@'+r['username']) if r['username'] else ''} — {r['last_seen'].strftime('%d.%m %H:%M') if r['last_seen'] else ''}")
-    await callback.message.answer("\n".join(lines), parse_mode="HTML")
+    await callback.message.edit_text("\n".join(lines), parse_mode="HTML", reply_markup=back_to_admin_kb())
     await callback.answer()
 
 
@@ -1103,7 +1224,7 @@ async def adm_broadcast_start(callback: CallbackQuery, state: FSMContext):
     if not is_admin(callback.from_user.id):
         return
     await state.set_state(AdminBroadcast.waiting_for_text)
-    await callback.message.answer("📢 Hammaga yuboriladigan xabar matnini yozing (bekor qilish uchun /cancel):")
+    await callback.message.answer("📢 Hammaga yuboriladigan xabar matnini yozing:", reply_markup=back_kb("uz"))
     await callback.answer()
 
 
@@ -1112,6 +1233,7 @@ async def adm_broadcast_send(message: Message, state: FSMContext):
     if not is_admin(message.from_user.id):
         return
     await state.clear()
+    paid_mode = await is_paid_mode()
     async with db_pool.acquire() as conn:
         rows = await conn.fetch("SELECT user_id FROM users")
     sent = 0
@@ -1121,7 +1243,7 @@ async def adm_broadcast_send(message: Message, state: FSMContext):
             sent += 1
         except Exception:
             pass
-    await message.answer(f"✅ {sent} ta foydalanuvchiga yuborildi!", reply_markup=admin_home_kb())
+    await message.answer(f"✅ {sent} ta foydalanuvchiga yuborildi!", reply_markup=admin_home_kb(paid_mode))
 
 
 # ================= FON JARAYONI =================
@@ -1130,6 +1252,7 @@ async def background_tasks():
         await asyncio.sleep(3600)
         try:
             now = datetime.now()
+            paid_mode = await is_paid_mode()
             async with db_pool.acquire() as conn:
                 rows = await conn.fetch("SELECT * FROM drivers WHERE is_banned=FALSE")
                 for r in rows:
@@ -1140,21 +1263,22 @@ async def background_tasks():
                     upd = parse_dt(d.get("updated_at"))
                     if d["status"] in ("🟢 Boʻshman", "🟡 Yoʻlga chiqyapman") and upd and (now - upd) > timedelta(hours=3):
                         await conn.execute("UPDATE drivers SET status='🔴 Bandman', updated_at=NOW() WHERE user_id=$1", uid)
-                    end = parse_dt(d.get("trial_end"))
-                    if end:
-                        left = (end - now).days
-                        if left == 3 and not d.get("reminded_3d"):
-                            await conn.execute("UPDATE drivers SET reminded_3d=TRUE WHERE user_id=$1", uid)
-                            try:
-                                await bot.send_message(uid, "⏰ Obunangiz tugashiga 3 kun qoldi.")
-                            except Exception:
-                                pass
-                        elif left == 1 and not d.get("reminded_1d"):
-                            await conn.execute("UPDATE drivers SET reminded_1d=TRUE WHERE user_id=$1", uid)
-                            try:
-                                await bot.send_message(uid, "⏰ Obunangiz tugashiga 1 kun qoldi!")
-                            except Exception:
-                                pass
+                    if paid_mode:
+                        end = parse_dt(d.get("trial_end"))
+                        if end:
+                            left = (end - now).days
+                            if left == 3 and not d.get("reminded_3d"):
+                                await conn.execute("UPDATE drivers SET reminded_3d=TRUE WHERE user_id=$1", uid)
+                                try:
+                                    await bot.send_message(uid, "⏰ Obunangiz tugashiga 3 kun qoldi.")
+                                except Exception:
+                                    pass
+                            elif left == 1 and not d.get("reminded_1d"):
+                                await conn.execute("UPDATE drivers SET reminded_1d=TRUE WHERE user_id=$1", uid)
+                                try:
+                                    await bot.send_message(uid, "⏰ Obunangiz tugashiga 1 kun qoldi!")
+                                except Exception:
+                                    pass
         except Exception as e:
             logging.error(f"bg error: {e}")
 
@@ -1162,12 +1286,13 @@ async def background_tasks():
 # ================= AIOHTTP API (MINI APP) =================
 async def api_drivers(request):
     try:
+        paid_mode = await is_paid_mode()
         async with db_pool.acquire() as conn:
             rows = await conn.fetch("SELECT * FROM drivers WHERE is_banned=FALSE AND status IN ('🟢 Boʻshman', '🟡 Yoʻlga chiqyapman') ORDER BY updated_at DESC")
         drivers = []
         for r in rows:
             d = dict(r)
-            if is_sub_active(d):
+            if is_sub_active(d, paid_mode):
                 drivers.append({
                     "full_name": d["full_name"] or "",
                     "phone": d["phone"] or "",
