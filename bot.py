@@ -1456,9 +1456,7 @@ async def background_tasks():
                     uid = d["user_id"]
                     if is_admin(uid):
                         continue
-                    upd = parse_dt(d.get("updated_at"))
-                    if d["status"] in ("🟢 Boʻshman", "🟡 Yoʻlga chiqyapman") and upd and (now - upd) > timedelta(hours=3):
-                        await conn.execute("UPDATE drivers SET status='🔴 Bandman', updated_at=NOW() WHERE user_id=$1", uid)
+                    
                     if paid_mode:
                         end = parse_dt(d.get("trial_end"))
                         if end:
